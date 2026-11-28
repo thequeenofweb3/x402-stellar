@@ -1,0 +1,110 @@
+
+> relay-mesh@0.1.0 e2e /home/ezedikeevan/Desktop/blockchain/stellar/unexplored/relay-mesh
+> tsx scripts/e2e.ts
+
+Relay Mesh end-to-end on Stellar testnet
+  rpc        https://soroban-testnet.stellar.org
+  asset      CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC (native XLM asset contract)
+  payer      GBDZBLH7HCLZTG5OGMQMOXSRAN6TFF7RNMMU2KL7CP4JJZDNP3WUOQ7C
+  merchant   GBPSM67CCJCKOVYO5EXPSP24MFBSMOX3WLEGHP7QRU5HZIHYPQP47WOD
+  node A     GCOK2A35SXF3MVSJSDBYQVV2TPYVZVA6VOZSJZATNOF34UXXOTJDK7RY  http://127.0.0.1:4101
+  node B     GCWHKQAEPOHLWAUBSDERBISBMVSPS5KNYLVDTAI64BPR2A6K45P7IZBP  http://127.0.0.1:4102
+  registry   CCS7DROW5JWKP3EJWHJ2FAYSB7CCOUEVRV746SNL6TTW6YQKT65Z2OFF
+  router     CBLXPFHSHLWX6ZOKOH7HKS6AJRBLZPPXNI2UYCWJAG35BRYXUYETG7N3
+
+[01] start two facilitator nodes, the mesh service and the resource server
+     ok  node A and node B healthy, separate keys and embedded Postgres databases
+     ok  mesh service up, node A seeded as founding member
+     ok  resource server up, GET /weather costs 10000 stroops
+
+[02] conformance: node A through POST /v1/conformance/self-test
+     ok  node-a passes conformance 1.0.0: 29/29 cases, settlements f68b8048f88e94fccadcc47fbc82b485c7b777c55fa9daa6ee5b30584f4a63d3, 8f3f564fdaed5968d84be306034b037b11c9d37e4134823eafaaf68175f987ab
+
+[03] membership: node B applies, passes conformance, joins on probation
+     ok  node-b passes conformance 1.0.0: 29/29 cases, settlements 898a8503630c93e7be868a16733ee3b0aaab32493e58f2635e101c6b68eaafa8, f62b80de694cebf08d2f97e326b8814181b07f2084385dc87b5334047ec6ad6d
+     ok  node B listed as node-b (probationary)
+
+[04] interop: official @x402 client and facilitator client against both nodes
+     ok  node-a: official HTTPFacilitatorClient verify + settle, tx 0d285350558852d47a38878f483ffe4ff2bf7191409ebaec74625789d9a31729
+     ok  node-b: official HTTPFacilitatorClient verify + settle, tx d019148680235c62af588c13144040f01dac2d623ebbc2bc20043cff64ea369d
+
+[05] paid request: client -> 402 -> sign -> gateway -> verify -> settle -> resource
+     ok  HTTP 200, body {"location":"Lagos","weather":"sunny","temperatureC":31,"at":"2026-10-07T14:59:11.685Z"}
+     ok  settled by primary in 9596 ms, tx 52e81672ac1ada785002c08baaa456a34ecbf8a414e2c1ed529912671304564a
+
+[06] membership: node B is promoted after its observation period
+     ok  node B promoted from probationary to vetted: conformance pass, observation period served, uptime at or above its 99% commitment
+
+[07] outage drill 1: primary node killed (connection refused)
+     ok  node A killed with SIGKILL mid-payment; settled via node-b, tx 74ebe48e6dc112edfa83e48b2d4902f5671f0879adb74c7b5379c156e7a220f7, failover 3383 ms
+     ok  payment 2 settled via node-b, tx 1baf79ff41643ea53d326909d35e9f0965f689a2e20f5a30e58b8d7f6431853c, routed around the dead node up front (mesh health)
+     ok  payment 3 settled via node-b, tx 1e07e34a7670a38446197ba4952ff68762730ce5cc4f2f331b0ae777f45f27f2, routed around the dead node up front (mesh health)
+
+[08] outage drill 2: primary frozen (accepts connections, never answers)
+     ok  node A restarted and primary again: settled via node-a
+     ok  node A frozen with SIGSTOP mid-payment (the silent-stall failure mode); settled via node-b, tx 31f5eabeea75069d9fd4a525146c200375e7c512d68db99548adf4fb94088001, failover 3923 ms
+
+[09] outage drill 3: mesh service down, gateway falls back to last-known-good nodes
+     ok  mesh unreachable; settled via node-a on last-known-good list, tx 163df494c9484844c5cf6f0ff9932ac298a1c2f9fc84872a2189b269321267a5
+     ok  mesh service restarted on the same database
+
+[10] outage drill 4: primary settles on-chain, then dies before answering
+     ok  node A settled and went silent; node B found the authorization consumed and returned the receipt
+     ok  payer charged exactly once (10000 stroops), tx bd6efeef278bc52071f26337a6e9518e6f74357e1c1632576446a0499717a043, recovery 11545 ms
+
+[11] outage drill 5: every Relay Mesh node down, OpenZeppelin's hosted facilitator settles
+     ok  node A and node B both killed
+     ok  settled by a different implementation and operator, tx c9e2a49606bc6e106aa4f12ceed9e8d898be7c04aef95b454450fa571a6210b1, failover 4036 ms
+     ok  node A and node B restarted
+
+[12] batching: concurrent payments settled in one transaction
+     ok  3 payments settled in 1 transaction: 5c8f4708d09d887a2390fae490843295dbee0bc7cd06400d23ac8b2bea77abaa
+
+[13] MCP: x402.pay_via_mesh pays for the resource
+     ok  tools: x402.pay_via_mesh, x402_pay_via_mesh, x402.mesh_status
+     ok  agent paid through the MCP tool, tx bdf1bb44398459d120ef7a7c5f04eaf38cd34f98c10d8774911420748e9e063b
+
+[14] mesh API and health board
+     node-a   founding      ok        uptime  63.372%  correct   100%  score 81.686  stake 0 XLM
+     node-b   probationary  ok        uptime  82.075%  correct   100%  score 91.038  stake 200 XLM
+     ok  node A's uptime reflects the drills; reputation snapshots computed for both nodes
+     ok  node B is probationary again: it was killed in drill 5 and fell more than 5 points under its 99% commitment
+     ok  GET /v1/nodes/{id}/health and /history?window=24h answer (30 probes, 3 membership events)
+     ok  telemetry: 15 settlements reported by nodes, 4 rescued by failover
+     ok  health board served at http://127.0.0.1:4100/
+
+================================ RESULT ================================
+payments attempted        13
+payments dropped          0
+on-chain settlements      17 distinct transactions
+merchant balance change   +106000 stroops
+payer balance change      -106000 stroops (payer pays no network fees)
+failover (killed       )  3383 ms
+failover (frozen       )  3923 ms
+failover (lost response)  11545 ms
+failover (federation down)  4036 ms
+median failover time      3923 ms   (PRD target: < 5000 ms Phase 1, < 3000 ms Phase 2)
+
+transactions (https://stellar.expert/explorer/testnet/tx/<hash>)
+  conformance node-a           f68b8048f88e94fccadcc47fbc82b485c7b777c55fa9daa6ee5b30584f4a63d3
+  conformance node-a           8f3f564fdaed5968d84be306034b037b11c9d37e4134823eafaaf68175f987ab
+  conformance node-b           898a8503630c93e7be868a16733ee3b0aaab32493e58f2635e101c6b68eaafa8
+  conformance node-b           f62b80de694cebf08d2f97e326b8814181b07f2084385dc87b5334047ec6ad6d
+  official client via node-a   0d285350558852d47a38878f483ffe4ff2bf7191409ebaec74625789d9a31729
+  official client via node-b   d019148680235c62af588c13144040f01dac2d623ebbc2bc20043cff64ea369d
+  baseline                     52e81672ac1ada785002c08baaa456a34ecbf8a414e2c1ed529912671304564a
+  drill 1 payment 1            74ebe48e6dc112edfa83e48b2d4902f5671f0879adb74c7b5379c156e7a220f7
+  drill 1 payment 2            1baf79ff41643ea53d326909d35e9f0965f689a2e20f5a30e58b8d7f6431853c
+  drill 1 payment 3            1e07e34a7670a38446197ba4952ff68762730ce5cc4f2f331b0ae777f45f27f2
+  drill 2 warm-up              7dd81bc97ac0fe654b2aafe88c13ec5c2eeddd20cbd0edebda495bd0ac904092
+  drill 2 payment              31f5eabeea75069d9fd4a525146c200375e7c512d68db99548adf4fb94088001
+  drill 3 payment              163df494c9484844c5cf6f0ff9932ac298a1c2f9fc84872a2189b269321267a5
+  drill 4 payment              bd6efeef278bc52071f26337a6e9518e6f74357e1c1632576446a0499717a043
+  drill 5 payment              c9e2a49606bc6e106aa4f12ceed9e8d898be7c04aef95b454450fa571a6210b1
+  batch (3 payments)           5c8f4708d09d887a2390fae490843295dbee0bc7cd06400d23ac8b2bea77abaa
+  mcp tool                     bdf1bb44398459d120ef7a7c5f04eaf38cd34f98c10d8774911420748e9e063b
+
+elapsed 847 s
+
+E2E PASSED: zero dropped payments
+exit 0

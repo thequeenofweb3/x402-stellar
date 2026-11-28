@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Operators who asked not to be tested. EDITED BY THE USER ONLY.
+# Honoured within 48 h (ENGINEERING.md rule S9). Rows stay visible as "not tested at operator's request".
+# - id: <target id>
+#   requested_on: <yyyy-mm-dd>
+#   source: <link or note>
+optouts: []

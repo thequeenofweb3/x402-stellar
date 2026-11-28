@@ -1,0 +1,435 @@
+{
+  "provenance": {
+    "script": "scripts/e2e.ts",
+    "rpc": "https://soroban-testnet.stellar.org",
+    "network": "stellar:testnet",
+    "capturedAt": "2026-11-04T17:23:25.194Z",
+    "protocolVersion": 30,
+    "note": "DEMO-ONLY contract, throwaway friendbot keys (public keys only here). Token: native XLM SAC.",
+    "withdrawDelaySeconds": 120
+  },
+  "contract": {
+    "contractId": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+    "wasmHash": "a49bb4224ffc3467c3945b3277e451e5498d2020cc828b11e23733aa6ef38537",
+    "uploadTx": "5fbfed44bea7c1e55c999f8213c37c05db258c043610203275e9ae276d127e7b",
+    "createTx": "d83c10bfbc458f62e8a98f6fbfc790408918120f20ee0b38c21b11b37832ae2c"
+  },
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "channels": {
+    "A": "dee79c6172eac7e86cfab14cdf829c7c9526d42195fcd5bc530a7cf145651de7",
+    "B": "d7308464e3d1c4e6070b66047b0defaa98475d1460dc4e8b8d22446fdb68fd3d"
+  },
+  "steps": [
+    {
+      "step": "funded",
+      "at": "2026-11-04T17:10:30.551Z",
+      "facilitator": "GBJ7NNXVG6XCR7OBFXLNBJKCEEKZTKLM6NO46PPCQIWCWXJTAUZF2ATH",
+      "payer": "GCVAJNDQIJQ7NQ3F5KVV6Z6N7ZT3SOXQHUXRFPUQLWZN4NALCSIPQEPE",
+      "payer2": "GD3PQ7BAAKU6O6PUY76H4JAHJHUTRZEM6N7WCTYZ5ICMUUT2QZ5US4X7",
+      "receiver": "GB5VRRYVOYKCV6GU74MBPETQHPYI7MVVLJLT3QTFPBOAZXK2HK6OOAKN",
+      "voucherSigner": "GDCA2OXCDJBWY7WA6T7SLWN4DONQTP6LBO6U2P6QHWRCBT3UQLGBHVD2",
+      "receiverAuthorizer": "GBSIS5Y5Y62C5LKYE2SSXIOYMOBX47CMQIKH4DP22EEJ3B34VLERNT7R"
+    },
+    {
+      "step": "deployed",
+      "at": "2026-11-04T17:11:02.900Z",
+      "contractId": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+      "wasmHash": "a49bb4224ffc3467c3945b3277e451e5498d2020cc828b11e23733aa6ef38537",
+      "uploadTx": "5fbfed44bea7c1e55c999f8213c37c05db258c043610203275e9ae276d127e7b",
+      "createTx": "d83c10bfbc458f62e8a98f6fbfc790408918120f20ee0b38c21b11b37832ae2c"
+    },
+    {
+      "step": "parity",
+      "at": "2026-11-04T17:11:16.108Z",
+      "channelIdMatches": true,
+      "voucherMessageMatches": true
+    },
+    {
+      "step": "paid:deposit",
+      "at": "2026-11-04T17:11:56.565Z",
+      "channel": "dee79c6172ea",
+      "max": "1000000",
+      "actual": "1000000",
+      "chargedCumulative": "1000000",
+      "tx": "1eaf7c8d377d57d1fc2dc8b140ac174b1add83f5f689baa4980d8dcfc10d9811"
+    },
+    {
+      "step": "paid:voucher",
+      "at": "2026-11-04T17:12:04.859Z",
+      "channel": "dee79c6172ea",
+      "max": "2000000",
+      "actual": "1000000",
+      "chargedCumulative": "2000000",
+      "tx": ""
+    },
+    {
+      "step": "paid:voucher",
+      "at": "2026-11-04T17:12:10.973Z",
+      "channel": "dee79c6172ea",
+      "max": "3000000",
+      "actual": "400000",
+      "chargedCumulative": "2400000",
+      "tx": ""
+    },
+    {
+      "step": "paid:voucher",
+      "at": "2026-11-04T17:12:20.381Z",
+      "channel": "dee79c6172ea",
+      "max": "3400000",
+      "actual": "1000000",
+      "chargedCumulative": "3400000",
+      "tx": ""
+    },
+    {
+      "step": "paid:voucher",
+      "at": "2026-11-04T17:12:30.203Z",
+      "channel": "dee79c6172ea",
+      "max": "4400000",
+      "actual": "250000",
+      "chargedCumulative": "3650000",
+      "tx": ""
+    },
+    {
+      "step": "paid:deposit",
+      "at": "2026-11-04T17:13:30.480Z",
+      "channel": "d7308464e3d1",
+      "max": "1000000",
+      "actual": "700000",
+      "chargedCumulative": "700000",
+      "tx": "a89fd42a3010f17713517356c1e17d0317d9b20ae8d35ba9a79628de44131650"
+    },
+    {
+      "step": "paid:voucher",
+      "at": "2026-11-04T17:13:40.157Z",
+      "channel": "d7308464e3d1",
+      "max": "1700000",
+      "actual": "1000000",
+      "chargedCumulative": "1700000",
+      "tx": ""
+    },
+    {
+      "step": "claim",
+      "at": "2026-11-04T17:14:02.550Z",
+      "rows": 2,
+      "paid": "5350000",
+      "receiverDelta": "5350000",
+      "tx": "7bb7406413459604a304e071eedd7a1caff5ba1c302babd82b1b65657befc324",
+      "signedCeilings": [
+        "4400000",
+        "1700000"
+      ]
+    },
+    {
+      "step": "claim-replay",
+      "at": "2026-11-04T17:14:11.998Z",
+      "paid": "0",
+      "tx": "b8f6818fe5165a22bab27ac053c6b25242ac9215ccca923ca4c7b5e4caf63f4d"
+    },
+    {
+      "step": "refund",
+      "at": "2026-11-04T17:15:05.669Z",
+      "amount": "28300000",
+      "refundNonceAfter": "1",
+      "tx": "7fad1ee9f4fdb6c0d9f2f2ab5aef9628c6533d2db989449894150dbbb4319728"
+    },
+    {
+      "step": "paid:voucher",
+      "at": "2026-11-04T17:15:15.535Z",
+      "channel": "dee79c6172ea",
+      "max": "4650000",
+      "actual": "600000",
+      "chargedCumulative": "4250000",
+      "tx": ""
+    },
+    {
+      "step": "initiate-withdraw",
+      "at": "2026-11-04T17:15:28.860Z",
+      "tx": "3bb7d5efd5daf3af8b1a431d0d80ef3ec0a4b82411d3338eb019bbde18ca2287",
+      "ledger": 5557777
+    },
+    {
+      "step": "finalize-too-early",
+      "at": "2026-11-04T17:15:35.180Z",
+      "success": false,
+      "errorReason": "invalid_batch_settlement_stellar_transaction_failed"
+    },
+    {
+      "step": "claim-during-delay",
+      "at": "2026-11-04T17:15:47.711Z",
+      "paid": "600000",
+      "tx": "bcdb674a517d606cfe7aaabdbff1deaa68b3898dd4a74398083c5c1a249ccdf8"
+    },
+    {
+      "step": "finalize-withdraw",
+      "at": "2026-11-04T17:18:50.309Z",
+      "amount": "45750000",
+      "channelState": {
+        "channelId": "dee79c6172eac7e86cfab14cdf829c7c9526d42195fcd5bc530a7cf145651de7",
+        "balance": "4250000",
+        "totalClaimed": "4250000",
+        "withdrawRequestedAt": 0,
+        "refundNonce": "0"
+      },
+      "tx": "f2a9d74d053ab9ced295a5469d498ef18c25c179cb2bb818668989d1a4cbf4ee"
+    },
+    {
+      "step": "claim-after-withdraw",
+      "at": "2026-11-04T17:18:53.077Z",
+      "success": false,
+      "errorReason": "invalid_batch_settlement_stellar_transaction_failed"
+    },
+    {
+      "step": "batch-sim",
+      "at": "2026-11-04T17:22:45.742Z",
+      "rows": 1,
+      "ok": true,
+      "instructions": 2858607,
+      "diskReadBytes": 144,
+      "writeBytes": 1084,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 3,
+      "minResourceFee": "14646"
+    },
+    {
+      "step": "batch-sim",
+      "at": "2026-11-04T17:22:52.967Z",
+      "rows": 2,
+      "ok": true,
+      "instructions": 4060375,
+      "diskReadBytes": 144,
+      "writeBytes": 1800,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "17971"
+    },
+    {
+      "step": "batch-sim",
+      "at": "2026-11-04T17:23:04.945Z",
+      "rows": 3,
+      "ok": true,
+      "instructions": 5271860,
+      "diskReadBytes": 144,
+      "writeBytes": 2516,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 5,
+      "minResourceFee": "21297"
+    },
+    {
+      "step": "batch-sim",
+      "at": "2026-11-04T17:23:07.488Z",
+      "rows": 4,
+      "ok": true,
+      "instructions": 6487139,
+      "diskReadBytes": 144,
+      "writeBytes": 3232,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 6,
+      "minResourceFee": "24627"
+    },
+    {
+      "step": "batch-sim",
+      "at": "2026-11-04T17:23:18.413Z",
+      "rows": 5,
+      "ok": true,
+      "instructions": 7698972,
+      "diskReadBytes": 144,
+      "writeBytes": 3948,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 7,
+      "minResourceFee": "27953"
+    },
+    {
+      "step": "batch-sim",
+      "at": "2026-11-04T17:23:25.185Z",
+      "rows": 6,
+      "ok": true,
+      "instructions": 8925121,
+      "diskReadBytes": 144,
+      "writeBytes": 4664,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 8,
+      "minResourceFee": "31285"
+    }
+  ],
+  "submittedCosts": [
+    {
+      "fn": "deposit",
+      "instructions": 2008934,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "303509316"
+    },
+    {
+      "fn": "deposit",
+      "instructions": 2030719,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "2079421"
+    },
+    {
+      "fn": "claim",
+      "instructions": 4062105,
+      "diskReadBytes": 144,
+      "writeBytes": 1800,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "17971"
+    },
+    {
+      "fn": "claim",
+      "instructions": 1975099,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyEntries": 4,
+      "readWriteEntries": 0,
+      "minResourceFee": "8585"
+    },
+    {
+      "fn": "refund",
+      "instructions": 1832319,
+      "diskReadBytes": 144,
+      "writeBytes": 1084,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 3,
+      "minResourceFee": "13865"
+    },
+    {
+      "fn": "claim",
+      "instructions": 2858607,
+      "diskReadBytes": 144,
+      "writeBytes": 1084,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 3,
+      "minResourceFee": "14646"
+    },
+    {
+      "fn": "finalize_withdraw",
+      "instructions": 1021108,
+      "diskReadBytes": 144,
+      "writeBytes": 1084,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 3,
+      "minResourceFee": "13354"
+    },
+    {
+      "fn": "deposit",
+      "instructions": 2030719,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "2079421"
+    },
+    {
+      "fn": "deposit",
+      "instructions": 2030719,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "2079421"
+    },
+    {
+      "fn": "deposit",
+      "instructions": 2030719,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "2079421"
+    },
+    {
+      "fn": "deposit",
+      "instructions": 2030719,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "2079421"
+    },
+    {
+      "fn": "deposit",
+      "instructions": 2030719,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "2079421"
+    },
+    {
+      "fn": "deposit",
+      "instructions": 2030719,
+      "diskReadBytes": 144,
+      "writeBytes": 1160,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "2079421"
+    }
+  ],
+  "claimBatchSimulation": [
+    {
+      "rows": 1,
+      "ok": true,
+      "instructions": 2858607,
+      "diskReadBytes": 144,
+      "writeBytes": 1084,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 3,
+      "minResourceFee": "14646"
+    },
+    {
+      "rows": 2,
+      "ok": true,
+      "instructions": 4060375,
+      "diskReadBytes": 144,
+      "writeBytes": 1800,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 4,
+      "minResourceFee": "17971"
+    },
+    {
+      "rows": 3,
+      "ok": true,
+      "instructions": 5271860,
+      "diskReadBytes": 144,
+      "writeBytes": 2516,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 5,
+      "minResourceFee": "21297"
+    },
+    {
+      "rows": 4,
+      "ok": true,
+      "instructions": 6487139,
+      "diskReadBytes": 144,
+      "writeBytes": 3232,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 6,
+      "minResourceFee": "24627"
+    },
+    {
+      "rows": 5,
+      "ok": true,
+      "instructions": 7698972,
+      "diskReadBytes": 144,
+      "writeBytes": 3948,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 7,
+      "minResourceFee": "27953"
+    },
+    {
+      "rows": 6,
+      "ok": true,
+      "instructions": 8925121,
+      "diskReadBytes": 144,
+      "writeBytes": 4664,
+      "readOnlyEntries": 3,
+      "readWriteEntries": 8,
+      "minResourceFee": "31285"
+    }
+  ]
+}

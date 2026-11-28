@@ -1,0 +1,1557 @@
+{
+  "generatedBy": "web/scripts/build-data.ts",
+  "e2e": {
+    "provenance": {
+      "script": "scripts/e2e.ts",
+      "rpc": "https://soroban-testnet.stellar.org",
+      "network": "stellar:testnet",
+      "capturedAt": "2026-11-04T17:23:25.194Z",
+      "protocolVersion": 30,
+      "note": "DEMO-ONLY contract, throwaway friendbot keys (public keys only here). Token: native XLM SAC.",
+      "withdrawDelaySeconds": 120,
+      "fixture": "fixtures/batch-settlement/testnet/e2e-run.json"
+    },
+    "contract": {
+      "contractId": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+      "wasmHash": "a49bb4224ffc3467c3945b3277e451e5498d2020cc828b11e23733aa6ef38537",
+      "uploadTx": "5fbfed44bea7c1e55c999f8213c37c05db258c043610203275e9ae276d127e7b",
+      "createTx": "d83c10bfbc458f62e8a98f6fbfc790408918120f20ee0b38c21b11b37832ae2c"
+    },
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "channels": {
+      "A": "dee79c6172eac7e86cfab14cdf829c7c9526d42195fcd5bc530a7cf145651de7",
+      "B": "d7308464e3d1c4e6070b66047b0defaa98475d1460dc4e8b8d22446fdb68fd3d"
+    },
+    "actors": {
+      "step": "funded",
+      "at": "2026-11-04T17:10:30.551Z",
+      "facilitator": "GBJ7NNXVG6XCR7OBFXLNBJKCEEKZTKLM6NO46PPCQIWCWXJTAUZF2ATH",
+      "payer": "GCVAJNDQIJQ7NQ3F5KVV6Z6N7ZT3SOXQHUXRFPUQLWZN4NALCSIPQEPE",
+      "payer2": "GD3PQ7BAAKU6O6PUY76H4JAHJHUTRZEM6N7WCTYZ5ICMUUT2QZ5US4X7",
+      "receiver": "GB5VRRYVOYKCV6GU74MBPETQHPYI7MVVLJLT3QTFPBOAZXK2HK6OOAKN",
+      "voucherSigner": "GDCA2OXCDJBWY7WA6T7SLWN4DONQTP6LBO6U2P6QHWRCBT3UQLGBHVD2",
+      "receiverAuthorizer": "GBSIS5Y5Y62C5LKYE2SSXIOYMOBX47CMQIKH4DP22EEJ3B34VLERNT7R"
+    },
+    "figures": {
+      "paidRequestsBeforeClaim": 7,
+      "depositTransactions": 2,
+      "claimTransactions": 1,
+      "claimRows": 2,
+      "claimPaid": "5350000",
+      "claimSignedTotal": "6100000",
+      "claimTx": "7bb7406413459604a304e071eedd7a1caff5ba1c302babd82b1b65657befc324",
+      "replayPaid": "0",
+      "refundAmount": "28300000",
+      "withdrawAmount": "45750000",
+      "firstDepositFee": "303509316",
+      "laterDepositFee": "2079421"
+    },
+    "timeline": [
+      {
+        "step": "deployed",
+        "at": "2026-11-04T17:11:02.900Z",
+        "tx": "d83c10bfbc458f62e8a98f6fbfc790408918120f20ee0b38c21b11b37832ae2c",
+        "title": "Channel contract deployed",
+        "detail": "One instance holds many channels."
+      },
+      {
+        "step": "parity",
+        "at": "2026-11-04T17:11:16.108Z",
+        "tx": null,
+        "title": "Byte parity checked",
+        "detail": "The deployed contract computed the same channel id and voucher message as the TypeScript encoder."
+      },
+      {
+        "step": "paid:deposit",
+        "at": "2026-11-04T17:11:56.565Z",
+        "tx": "1eaf7c8d377d57d1fc2dc8b140ac174b1add83f5f689baa4980d8dcfc10d9811",
+        "title": "Agent A: deposit + first request",
+        "channel": "A",
+        "signedMax": "1000000",
+        "charged": "1000000",
+        "chargedCumulative": "1000000",
+        "onchain": true
+      },
+      {
+        "step": "paid:voucher",
+        "at": "2026-11-04T17:12:04.859Z",
+        "tx": null,
+        "title": "Agent A: paid request (voucher only)",
+        "channel": "A",
+        "signedMax": "2000000",
+        "charged": "1000000",
+        "chargedCumulative": "2000000",
+        "onchain": false
+      },
+      {
+        "step": "paid:voucher",
+        "at": "2026-11-04T17:12:10.973Z",
+        "tx": null,
+        "title": "Agent A: paid request (voucher only)",
+        "channel": "A",
+        "signedMax": "3000000",
+        "charged": "400000",
+        "chargedCumulative": "2400000",
+        "onchain": false
+      },
+      {
+        "step": "paid:voucher",
+        "at": "2026-11-04T17:12:20.381Z",
+        "tx": null,
+        "title": "Agent A: paid request (voucher only)",
+        "channel": "A",
+        "signedMax": "3400000",
+        "charged": "1000000",
+        "chargedCumulative": "3400000",
+        "onchain": false
+      },
+      {
+        "step": "paid:voucher",
+        "at": "2026-11-04T17:12:30.203Z",
+        "tx": null,
+        "title": "Agent A: paid request (voucher only)",
+        "channel": "A",
+        "signedMax": "4400000",
+        "charged": "250000",
+        "chargedCumulative": "3650000",
+        "onchain": false
+      },
+      {
+        "step": "paid:deposit",
+        "at": "2026-11-04T17:13:30.480Z",
+        "tx": "a89fd42a3010f17713517356c1e17d0317d9b20ae8d35ba9a79628de44131650",
+        "title": "Agent B: deposit + first request",
+        "channel": "B",
+        "signedMax": "1000000",
+        "charged": "700000",
+        "chargedCumulative": "700000",
+        "onchain": true
+      },
+      {
+        "step": "paid:voucher",
+        "at": "2026-11-04T17:13:40.157Z",
+        "tx": null,
+        "title": "Agent B: paid request (voucher only)",
+        "channel": "B",
+        "signedMax": "1700000",
+        "charged": "1000000",
+        "chargedCumulative": "1700000",
+        "onchain": false
+      },
+      {
+        "step": "claim",
+        "at": "2026-11-04T17:14:02.550Z",
+        "tx": "7bb7406413459604a304e071eedd7a1caff5ba1c302babd82b1b65657befc324",
+        "title": "One claim transaction settles both channels",
+        "paid": "5350000",
+        "rows": 2,
+        "signedCeilings": [
+          "4400000",
+          "1700000"
+        ]
+      },
+      {
+        "step": "claim-replay",
+        "at": "2026-11-04T17:14:11.998Z",
+        "tx": "b8f6818fe5165a22bab27ac053c6b25242ac9215ccca923ca4c7b5e4caf63f4d",
+        "title": "Same claim batch replayed",
+        "paid": "0",
+        "detail": "Valid signatures, but at or below what was already claimed: pays nothing."
+      },
+      {
+        "step": "refund",
+        "at": "2026-11-04T17:15:05.669Z",
+        "tx": "7fad1ee9f4fdb6c0d9f2f2ab5aef9628c6533d2db989449894150dbbb4319728",
+        "title": "Cooperative refund of channel B",
+        "paid": "28300000",
+        "detail": "Refund nonce now 1."
+      },
+      {
+        "step": "paid:voucher",
+        "at": "2026-11-04T17:15:15.535Z",
+        "tx": null,
+        "title": "Agent A: paid request (voucher only)",
+        "channel": "A",
+        "signedMax": "4650000",
+        "charged": "600000",
+        "chargedCumulative": "4250000",
+        "onchain": false
+      },
+      {
+        "step": "initiate-withdraw",
+        "at": "2026-11-04T17:15:28.860Z",
+        "tx": "3bb7d5efd5daf3af8b1a431d0d80ef3ec0a4b82411d3338eb019bbde18ca2287",
+        "title": "Agent A starts a timed withdrawal",
+        "ledger": 5557777,
+        "detail": "Withdraw delay on this deployment: 120 s."
+      },
+      {
+        "step": "finalize-too-early",
+        "at": "2026-11-04T17:15:35.180Z",
+        "tx": null,
+        "title": "Finalize before the delay",
+        "refused": true,
+        "detail": "invalid_batch_settlement_stellar_transaction_failed. Likely cause [I: from the contract code, WithdrawDelayNotElapsed]: the delay had not elapsed. The capture holds only this generic error, not the contract error code."
+      },
+      {
+        "step": "claim-during-delay",
+        "at": "2026-11-04T17:15:47.711Z",
+        "tx": "bcdb674a517d606cfe7aaabdbff1deaa68b3898dd4a74398083c5c1a249ccdf8",
+        "title": "Server claims inside the delay",
+        "paid": "600000"
+      },
+      {
+        "step": "finalize-withdraw",
+        "at": "2026-11-04T17:18:50.309Z",
+        "tx": "f2a9d74d053ab9ced295a5469d498ef18c25c179cb2bb818668989d1a4cbf4ee",
+        "title": "Withdrawal finalized after the delay",
+        "paid": "45750000",
+        "detail": "Unclaimed escrow returned to the payer."
+      },
+      {
+        "step": "claim-after-withdraw",
+        "at": "2026-11-04T17:18:53.077Z",
+        "tx": null,
+        "title": "Claim after withdrawal",
+        "refused": true,
+        "detail": "invalid_batch_settlement_stellar_transaction_failed. Likely cause [I: from the contract code, CumulativeExceedsBalance]: the escrow is drained, so a newer voucher cannot be paid. The capture holds only this generic error, not the contract error code."
+      }
+    ],
+    "recordedEndStateA": {
+      "channelId": "dee79c6172eac7e86cfab14cdf829c7c9526d42195fcd5bc530a7cf145651de7",
+      "balance": "4250000",
+      "totalClaimed": "4250000",
+      "withdrawRequestedAt": 0,
+      "refundNonce": "0"
+    },
+    "claimBatch": [
+      {
+        "rows": 1,
+        "instructions": 2858607,
+        "writeBytes": 1084,
+        "readWriteEntries": 3,
+        "minResourceFee": "14646"
+      },
+      {
+        "rows": 2,
+        "instructions": 4060375,
+        "writeBytes": 1800,
+        "readWriteEntries": 4,
+        "minResourceFee": "17971"
+      },
+      {
+        "rows": 3,
+        "instructions": 5271860,
+        "writeBytes": 2516,
+        "readWriteEntries": 5,
+        "minResourceFee": "21297"
+      },
+      {
+        "rows": 4,
+        "instructions": 6487139,
+        "writeBytes": 3232,
+        "readWriteEntries": 6,
+        "minResourceFee": "24627"
+      },
+      {
+        "rows": 5,
+        "instructions": 7698972,
+        "writeBytes": 3948,
+        "readWriteEntries": 7,
+        "minResourceFee": "27953"
+      },
+      {
+        "rows": 6,
+        "instructions": 8925121,
+        "writeBytes": 4664,
+        "readWriteEntries": 8,
+        "minResourceFee": "31285"
+      }
+    ],
+    "submittedCosts": [
+      {
+        "fn": "deposit",
+        "instructions": 2008934,
+        "diskReadBytes": 144,
+        "writeBytes": 1160,
+        "readOnlyEntries": 3,
+        "readWriteEntries": 4,
+        "minResourceFee": "303509316"
+      },
+      {
+        "fn": "deposit",
+        "instructions": 2030719,
+        "diskReadBytes": 144,
+        "writeBytes": 1160,
+        "readOnlyEntries": 3,
+        "readWriteEntries": 4,
+        "minResourceFee": "2079421"
+      },
+      {
+        "fn": "claim",
+        "instructions": 4062105,
+        "diskReadBytes": 144,
+        "writeBytes": 1800,
+        "readOnlyEntries": 3,
+        "readWriteEntries": 4,
+        "minResourceFee": "17971"
+      },
+      {
+        "fn": "claim",
+        "instructions": 1975099,
+        "diskReadBytes": 0,
+        "writeBytes": 0,
+        "readOnlyEntries": 4,
+        "readWriteEntries": 0,
+        "minResourceFee": "8585"
+      },
+      {
+        "fn": "refund",
+        "instructions": 1832319,
+        "diskReadBytes": 144,
+        "writeBytes": 1084,
+        "readOnlyEntries": 3,
+        "readWriteEntries": 3,
+        "minResourceFee": "13865"
+      },
+      {
+        "fn": "claim",
+        "instructions": 2858607,
+        "diskReadBytes": 144,
+        "writeBytes": 1084,
+        "readOnlyEntries": 3,
+        "readWriteEntries": 3,
+        "minResourceFee": "14646"
+      },
+      {
+        "fn": "finalize_withdraw",
+        "instructions": 1021108,
+        "diskReadBytes": 144,
+        "writeBytes": 1084,
+        "readOnlyEntries": 3,
+        "readWriteEntries": 3,
+        "minResourceFee": "13354"
+      }
+    ],
+    "perRow": {
+      "instructions": 1213303,
+      "writeBytes": 716,
+      "minResourceFee": 3328,
+      "method": "linear fit between the captured 1-row and 6-row claim simulations"
+    },
+    "rowsPerTxEstimate": {
+      "rows": 183,
+      "byWriteBytes": 183,
+      "byInstructions": 328,
+      "byWriteEntries": 198,
+      "limits": {
+        "txMaxWriteBytes": 132096,
+        "txMaxInstructions": 400000000,
+        "txMaxWriteLedgerEntries": 200
+      },
+      "method": "Extrapolated [E] from the per-row fit against the testnet per-transaction limits in the spike fixture; not submitted at that size."
+    }
+  },
+  "spike": {
+    "provenance": {
+      "script": "scripts/spike.ts",
+      "rpc": "https://soroban-testnet.stellar.org",
+      "network": "stellar:testnet",
+      "capturedAt": "2026-11-04T00:30:06.698Z",
+      "protocolVersion": 30,
+      "latestLedgerAtStart": 5545696,
+      "note": "Testnet throwaway keys; public keys only. Native XLM SAC transfer of 1 stroop used as the auth-requiring call.",
+      "fixture": "fixtures/batch-settlement/testnet/spike-auth-expiry.json"
+    },
+    "maxEntryTtl": 3110400,
+    "ceilingOffset": 3110399
+  },
+  "session": {
+    "provenance": {
+      "script": "scripts/demo-session.ts",
+      "rpc": "https://soroban-testnet.stellar.org",
+      "network": "stellar:testnet",
+      "startedAt": "2026-11-08T05:17:32.863Z",
+      "capturedAt": "2026-11-08T05:24:34.288Z",
+      "protocolVersion": 30,
+      "latestLedgerAtEnd": 5618366,
+      "note": "DEMO-ONLY contract, throwaway friendbot keys (public keys only here). Token: native XLM SAC. The paid API, facilitator and agents ran in one local process and talked over HTTP on 127.0.0.1."
+    },
+    "contractId": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+    "contractSource": "recorded-e2e-deployment",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "requirements": {
+      "scheme": "batch-settlement",
+      "network": "stellar:testnet",
+      "amount": "1000000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+      "maxTimeoutSeconds": 120,
+      "extra": {
+        "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+        "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+        "withdrawDelay": 900,
+        "areFeesSponsored": true
+      }
+    },
+    "keys": {
+      "facilitator": "GDDCXRSC75Q2XKJA6NKNXGT7X3S5BXULJX4OWE6D5VKHCWMVKHHKHEGD",
+      "receiver": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+      "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+      "payerA": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+      "voucherSignerA": "GAHHNIE7UPNOMRN7SEJM2LZN2TFLXI4MMXJGR3TFC6IDYL63ZHLJ5FTG",
+      "payerB": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+      "voucherSignerB": "GBXFPU4TIBRCNPEIE7OUBZKMAX7VK7JSXP3ONUF7EGZJWCFML4ZARUPV"
+    },
+    "script": [
+      "call A 25",
+      "call A 100",
+      "call A 40",
+      "call B 10",
+      "call B 60",
+      "claim",
+      "claim",
+      "call A 30",
+      "refund A",
+      "call A 20",
+      "claim"
+    ],
+    "log": [
+      {
+        "seq": 1,
+        "at": "2026-11-08T05:18:47.093Z",
+        "actor": "demo",
+        "kind": "ready",
+        "text": "ready on http://127.0.0.1:41823; contract CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E (recorded-e2e-deployment); latest testnet ledger 5618296",
+        "ledger": 5618296
+      },
+      {
+        "seq": 2,
+        "at": "2026-11-08T05:18:47.129Z",
+        "actor": "paid API",
+        "kind": "payment-required",
+        "text": "402 Payment Required sent",
+        "event": {
+          "at": "2026-11-08T05:18:47.129Z",
+          "kind": "payment-required"
+        }
+      },
+      {
+        "seq": 3,
+        "at": "2026-11-08T05:19:25.475Z",
+        "actor": "paid API",
+        "kind": "paid",
+        "text": "deposit accepted: charged 0.025 XLM of the 0.1 XLM ceiling; watermark 0.025 XLM",
+        "tx": "fab948f3840f213d4f9466745165876550fc923be1966d4b5df8a27874a2158c",
+        "event": {
+          "at": "2026-11-08T05:19:25.475Z",
+          "kind": "paid",
+          "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+          "payloadType": "deposit",
+          "signedMax": "1000000",
+          "charged": "250000",
+          "chargedCumulative": "250000",
+          "tx": "fab948f3840f213d4f9466745165876550fc923be1966d4b5df8a27874a2158c"
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-11-08T05:19:25.479Z",
+        "actor": "agent A",
+        "kind": "call-ok",
+        "text": "GET /api/primes?count=25: 402 → 200",
+        "tx": "fab948f3840f213d4f9466745165876550fc923be1966d4b5df8a27874a2158c",
+        "exchanges": [
+          {
+            "status": 402,
+            "paymentRequired": {
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "withdrawDelay": 900
+            }
+          },
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "deposit",
+              "signedMax": "1000000",
+              "depositAmount": "50000000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "250000",
+              "chargedCumulative": "250000",
+              "transaction": "fab948f3840f213d4f9466745165876550fc923be1966d4b5df8a27874a2158c"
+            }
+          }
+        ]
+      },
+      {
+        "seq": 5,
+        "at": "2026-11-08T05:19:37.755Z",
+        "actor": "paid API",
+        "kind": "payment-required",
+        "text": "402 Payment Required sent",
+        "event": {
+          "at": "2026-11-08T05:19:37.755Z",
+          "kind": "payment-required"
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-11-08T05:19:42.675Z",
+        "actor": "paid API",
+        "kind": "paid",
+        "text": "voucher accepted: charged 0.1 XLM of the 0.1 XLM ceiling; watermark 0.125 XLM",
+        "event": {
+          "at": "2026-11-08T05:19:42.675Z",
+          "kind": "paid",
+          "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+          "payloadType": "voucher",
+          "signedMax": "1250000",
+          "charged": "1000000",
+          "chargedCumulative": "1250000"
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-11-08T05:19:42.678Z",
+        "actor": "agent A",
+        "kind": "call-ok",
+        "text": "GET /api/primes?count=100: 402 → 200",
+        "exchanges": [
+          {
+            "status": 402,
+            "paymentRequired": {
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "withdrawDelay": 900
+            }
+          },
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "voucher",
+              "signedMax": "1250000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "1000000",
+              "chargedCumulative": "1250000",
+              "transaction": ""
+            }
+          }
+        ]
+      },
+      {
+        "seq": 8,
+        "at": "2026-11-08T05:19:53.330Z",
+        "actor": "paid API",
+        "kind": "payment-required",
+        "text": "402 Payment Required sent",
+        "event": {
+          "at": "2026-11-08T05:19:53.330Z",
+          "kind": "payment-required"
+        }
+      },
+      {
+        "seq": 9,
+        "at": "2026-11-08T05:19:57.687Z",
+        "actor": "paid API",
+        "kind": "paid",
+        "text": "voucher accepted: charged 0.04 XLM of the 0.1 XLM ceiling; watermark 0.165 XLM",
+        "event": {
+          "at": "2026-11-08T05:19:57.687Z",
+          "kind": "paid",
+          "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+          "payloadType": "voucher",
+          "signedMax": "2250000",
+          "charged": "400000",
+          "chargedCumulative": "1650000"
+        }
+      },
+      {
+        "seq": 10,
+        "at": "2026-11-08T05:19:57.690Z",
+        "actor": "agent A",
+        "kind": "call-ok",
+        "text": "GET /api/primes?count=40: 402 → 200",
+        "exchanges": [
+          {
+            "status": 402,
+            "paymentRequired": {
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "withdrawDelay": 900
+            }
+          },
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "voucher",
+              "signedMax": "2250000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "400000",
+              "chargedCumulative": "1650000",
+              "transaction": ""
+            }
+          }
+        ]
+      },
+      {
+        "seq": 11,
+        "at": "2026-11-08T05:20:03.419Z",
+        "actor": "paid API",
+        "kind": "payment-required",
+        "text": "402 Payment Required sent",
+        "event": {
+          "at": "2026-11-08T05:20:03.419Z",
+          "kind": "payment-required"
+        }
+      },
+      {
+        "seq": 12,
+        "at": "2026-11-08T05:20:59.620Z",
+        "actor": "paid API",
+        "kind": "paid",
+        "text": "deposit accepted: charged 0.01 XLM of the 0.1 XLM ceiling; watermark 0.01 XLM",
+        "tx": "221a05bcf0b362e15d99cdc89e1e586b5a25adc21f2e6f250599157b9182506c",
+        "event": {
+          "at": "2026-11-08T05:20:59.620Z",
+          "kind": "paid",
+          "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+          "payloadType": "deposit",
+          "signedMax": "1000000",
+          "charged": "100000",
+          "chargedCumulative": "100000",
+          "tx": "221a05bcf0b362e15d99cdc89e1e586b5a25adc21f2e6f250599157b9182506c"
+        }
+      },
+      {
+        "seq": 13,
+        "at": "2026-11-08T05:20:59.623Z",
+        "actor": "agent B",
+        "kind": "call-ok",
+        "text": "GET /api/primes?count=10: 402 → 200",
+        "tx": "221a05bcf0b362e15d99cdc89e1e586b5a25adc21f2e6f250599157b9182506c",
+        "exchanges": [
+          {
+            "status": 402,
+            "paymentRequired": {
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "withdrawDelay": 900
+            }
+          },
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "deposit",
+              "signedMax": "1000000",
+              "depositAmount": "50000000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "100000",
+              "chargedCumulative": "100000",
+              "transaction": "221a05bcf0b362e15d99cdc89e1e586b5a25adc21f2e6f250599157b9182506c"
+            }
+          }
+        ]
+      },
+      {
+        "seq": 14,
+        "at": "2026-11-08T05:21:09.133Z",
+        "actor": "paid API",
+        "kind": "payment-required",
+        "text": "402 Payment Required sent",
+        "event": {
+          "at": "2026-11-08T05:21:09.133Z",
+          "kind": "payment-required"
+        }
+      },
+      {
+        "seq": 15,
+        "at": "2026-11-08T05:21:15.389Z",
+        "actor": "paid API",
+        "kind": "paid",
+        "text": "voucher accepted: charged 0.06 XLM of the 0.1 XLM ceiling; watermark 0.07 XLM",
+        "event": {
+          "at": "2026-11-08T05:21:15.389Z",
+          "kind": "paid",
+          "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+          "payloadType": "voucher",
+          "signedMax": "1100000",
+          "charged": "600000",
+          "chargedCumulative": "700000"
+        }
+      },
+      {
+        "seq": 16,
+        "at": "2026-11-08T05:21:15.392Z",
+        "actor": "agent B",
+        "kind": "call-ok",
+        "text": "GET /api/primes?count=60: 402 → 200",
+        "exchanges": [
+          {
+            "status": 402,
+            "paymentRequired": {
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "withdrawDelay": 900
+            }
+          },
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "voucher",
+              "signedMax": "1100000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "600000",
+              "chargedCumulative": "700000",
+              "transaction": ""
+            }
+          }
+        ]
+      },
+      {
+        "seq": 17,
+        "at": "2026-11-08T05:21:38.772Z",
+        "actor": "paid API",
+        "kind": "claim",
+        "text": "claim batch: 2 row(s), paid 0.235 XLM to the receiver in one transaction",
+        "tx": "b0e3a009eefe9e59c6bf5999b87ed4deb228a6065b3cde2ca584ffadd6780d98",
+        "event": {
+          "at": "2026-11-08T05:21:38.772Z",
+          "kind": "claim",
+          "rows": 2,
+          "amount": "2350000",
+          "tx": "b0e3a009eefe9e59c6bf5999b87ed4deb228a6065b3cde2ca584ffadd6780d98"
+        }
+      },
+      {
+        "seq": 18,
+        "at": "2026-11-08T05:21:54.714Z",
+        "actor": "demo",
+        "kind": "claim-ok",
+        "text": "claim batch settled: 2 row(s)",
+        "tx": "b0e3a009eefe9e59c6bf5999b87ed4deb228a6065b3cde2ca584ffadd6780d98"
+      },
+      {
+        "seq": 19,
+        "at": "2026-11-08T05:21:54.716Z",
+        "actor": "demo",
+        "kind": "claim-none",
+        "text": "claim batch: nothing outstanding, no transaction sent"
+      },
+      {
+        "seq": 20,
+        "at": "2026-11-08T05:21:54.721Z",
+        "actor": "paid API",
+        "kind": "payment-required",
+        "text": "402 Payment Required sent",
+        "event": {
+          "at": "2026-11-08T05:21:54.721Z",
+          "kind": "payment-required"
+        }
+      },
+      {
+        "seq": 21,
+        "at": "2026-11-08T05:22:00.452Z",
+        "actor": "paid API",
+        "kind": "paid",
+        "text": "voucher accepted: charged 0.03 XLM of the 0.1 XLM ceiling; watermark 0.195 XLM",
+        "event": {
+          "at": "2026-11-08T05:22:00.452Z",
+          "kind": "paid",
+          "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+          "payloadType": "voucher",
+          "signedMax": "2650000",
+          "charged": "300000",
+          "chargedCumulative": "1950000"
+        }
+      },
+      {
+        "seq": 22,
+        "at": "2026-11-08T05:22:00.454Z",
+        "actor": "agent A",
+        "kind": "call-ok",
+        "text": "GET /api/primes?count=30: 402 → 200",
+        "exchanges": [
+          {
+            "status": 402,
+            "paymentRequired": {
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "withdrawDelay": 900
+            }
+          },
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "voucher",
+              "signedMax": "2650000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "300000",
+              "chargedCumulative": "1950000",
+              "transaction": ""
+            }
+          }
+        ]
+      },
+      {
+        "seq": 23,
+        "at": "2026-11-08T05:22:54.643Z",
+        "actor": "paid API",
+        "kind": "refund",
+        "text": "refund: 4.805 XLM back to the payer",
+        "tx": "f90b0b5aea7b29bfed8ca28aca3166fab7c928a5c9ed30ca1254baa96909ace4",
+        "event": {
+          "at": "2026-11-08T05:22:54.643Z",
+          "kind": "refund",
+          "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+          "amount": "48050000",
+          "chargedCumulative": "1950000",
+          "tx": "f90b0b5aea7b29bfed8ca28aca3166fab7c928a5c9ed30ca1254baa96909ace4"
+        }
+      },
+      {
+        "seq": 24,
+        "at": "2026-11-08T05:22:54.645Z",
+        "actor": "agent A",
+        "kind": "refund-ok",
+        "text": "POST /api/refund: 200",
+        "tx": "f90b0b5aea7b29bfed8ca28aca3166fab7c928a5c9ed30ca1254baa96909ace4",
+        "exchanges": [
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "refund",
+              "signedMax": "1950000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "0",
+              "chargedCumulative": "1950000",
+              "transaction": "f90b0b5aea7b29bfed8ca28aca3166fab7c928a5c9ed30ca1254baa96909ace4"
+            }
+          }
+        ]
+      },
+      {
+        "seq": 25,
+        "at": "2026-11-08T05:23:06.545Z",
+        "actor": "paid API",
+        "kind": "payment-required",
+        "text": "402 Payment Required sent",
+        "event": {
+          "at": "2026-11-08T05:23:06.545Z",
+          "kind": "payment-required"
+        }
+      },
+      {
+        "seq": 26,
+        "at": "2026-11-08T05:23:52.776Z",
+        "actor": "paid API",
+        "kind": "paid",
+        "text": "deposit accepted: charged 0.02 XLM of the 0.1 XLM ceiling; watermark 0.215 XLM",
+        "tx": "d9ceb293f5f20bfd2a33a2e1ca806fc9718d6e914e0692092f92617292d2b414",
+        "event": {
+          "at": "2026-11-08T05:23:52.776Z",
+          "kind": "paid",
+          "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+          "payloadType": "deposit",
+          "signedMax": "2950000",
+          "charged": "200000",
+          "chargedCumulative": "2150000",
+          "tx": "d9ceb293f5f20bfd2a33a2e1ca806fc9718d6e914e0692092f92617292d2b414"
+        }
+      },
+      {
+        "seq": 27,
+        "at": "2026-11-08T05:23:52.777Z",
+        "actor": "agent A",
+        "kind": "call-ok",
+        "text": "GET /api/primes?count=20: 402 → 200",
+        "tx": "d9ceb293f5f20bfd2a33a2e1ca806fc9718d6e914e0692092f92617292d2b414",
+        "exchanges": [
+          {
+            "status": 402,
+            "paymentRequired": {
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "withdrawDelay": 900
+            }
+          },
+          {
+            "status": 200,
+            "sent": {
+              "header": "PAYMENT-SIGNATURE",
+              "payloadType": "deposit",
+              "signedMax": "2950000",
+              "depositAmount": "50000000"
+            },
+            "paymentResponse": {
+              "chargedAmount": "200000",
+              "chargedCumulative": "2150000",
+              "transaction": "d9ceb293f5f20bfd2a33a2e1ca806fc9718d6e914e0692092f92617292d2b414"
+            }
+          }
+        ]
+      },
+      {
+        "seq": 28,
+        "at": "2026-11-08T05:24:14.505Z",
+        "actor": "paid API",
+        "kind": "claim",
+        "text": "claim batch: 1 row(s), paid 0.02 XLM to the receiver in one transaction",
+        "tx": "4b4506a55e1c797433a4264fa63aaafe815bbe4cf1b6eab31f22b0cd269d751a",
+        "event": {
+          "at": "2026-11-08T05:24:14.505Z",
+          "kind": "claim",
+          "rows": 1,
+          "amount": "200000",
+          "tx": "4b4506a55e1c797433a4264fa63aaafe815bbe4cf1b6eab31f22b0cd269d751a"
+        }
+      },
+      {
+        "seq": 29,
+        "at": "2026-11-08T05:24:30.916Z",
+        "actor": "demo",
+        "kind": "claim-ok",
+        "text": "claim batch settled: 1 row(s)",
+        "tx": "4b4506a55e1c797433a4264fa63aaafe815bbe4cf1b6eab31f22b0cd269d751a"
+      }
+    ],
+    "wire": [
+      {
+        "label": "402 Payment Required",
+        "direction": "response",
+        "header": "PAYMENT-REQUIRED",
+        "status": 402,
+        "decoded": {
+          "x402Version": 2,
+          "resource": {
+            "url": "http://127.0.0.1:41823/api/primes",
+            "description": "First N primes, priced per prime",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "batch-settlement",
+              "network": "stellar:testnet",
+              "amount": "1000000",
+              "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+                "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+                "withdrawDelay": 900,
+                "areFeesSponsored": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "deposit payload",
+        "direction": "request",
+        "header": "PAYMENT-SIGNATURE",
+        "decoded": {
+          "x402Version": 2,
+          "accepted": {
+            "scheme": "batch-settlement",
+            "network": "stellar:testnet",
+            "amount": "1000000",
+            "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+            "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+            "maxTimeoutSeconds": 120,
+            "extra": {
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+              "withdrawDelay": 900,
+              "areFeesSponsored": true
+            }
+          },
+          "payload": {
+            "type": "deposit",
+            "channelConfig": {
+              "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+              "payerAuthorizer": "GAHHNIE7UPNOMRN7SEJM2LZN2TFLXI4MMXJGR3TFC6IDYL63ZHLJ5FTG",
+              "receiver": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+              "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "withdrawDelay": 900,
+              "salt": "4fc17191eebaad592c831b67a8ca46c0033702b0c36ba9fe8c2f2c575d1754fd"
+            },
+            "voucher": {
+              "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+              "maxClaimableAmount": "1000000",
+              "signature": "47396441e5cb6ee0d2bb2b90d0a6e56044c72a6da7803a4af6383ab337947444abac84b56a081bb06833d58f9d2d5d54310effe58f6242c32344e6c8ec4f660c"
+            },
+            "deposit": {
+              "amount": "50000000",
+              "transaction": "AAAAAgAAAAA+38dlX96EZnaz2NRxZrQidPJSEoBM1jLKTHZH… (base64 TransactionEnvelope, 1960 chars)"
+            }
+          }
+        }
+      },
+      {
+        "label": "200 with on-chain deposit",
+        "direction": "response",
+        "header": "PAYMENT-RESPONSE",
+        "status": 200,
+        "decoded": {
+          "success": true,
+          "transaction": "fab948f3840f213d4f9466745165876550fc923be1966d4b5df8a27874a2158c",
+          "network": "stellar:testnet",
+          "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+          "amount": "50000000",
+          "extra": {
+            "commitmentId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81:1000000",
+            "chargedAmount": "250000",
+            "channelState": {
+              "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "withdrawRequestedAt": 0,
+              "refundNonce": "0",
+              "chargedCumulativeAmount": "250000"
+            }
+          }
+        }
+      },
+      {
+        "label": "voucher payload",
+        "direction": "request",
+        "header": "PAYMENT-SIGNATURE",
+        "decoded": {
+          "x402Version": 2,
+          "accepted": {
+            "scheme": "batch-settlement",
+            "network": "stellar:testnet",
+            "amount": "1000000",
+            "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+            "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+            "maxTimeoutSeconds": 120,
+            "extra": {
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+              "withdrawDelay": 900,
+              "areFeesSponsored": true
+            }
+          },
+          "payload": {
+            "type": "voucher",
+            "channelConfig": {
+              "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+              "payerAuthorizer": "GAHHNIE7UPNOMRN7SEJM2LZN2TFLXI4MMXJGR3TFC6IDYL63ZHLJ5FTG",
+              "receiver": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+              "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "withdrawDelay": 900,
+              "salt": "4fc17191eebaad592c831b67a8ca46c0033702b0c36ba9fe8c2f2c575d1754fd"
+            },
+            "voucher": {
+              "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+              "maxClaimableAmount": "1250000",
+              "signature": "681e92c6c844e8ffd82f98d53c72251eb0be2427e5a390f38b66da6f5350fda4790c6207e37930efede401a02ed54aa7e885c9990167c13fee7eff4bd8230b04"
+            }
+          }
+        }
+      },
+      {
+        "label": "200 voucher only",
+        "direction": "response",
+        "header": "PAYMENT-RESPONSE",
+        "status": 200,
+        "decoded": {
+          "success": true,
+          "transaction": "",
+          "network": "stellar:testnet",
+          "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+          "amount": "",
+          "extra": {
+            "commitmentId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81:1250000",
+            "chargedAmount": "1000000",
+            "channelState": {
+              "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "withdrawRequestedAt": 0,
+              "refundNonce": "0",
+              "chargedCumulativeAmount": "1250000"
+            }
+          }
+        }
+      },
+      {
+        "label": "refund payload",
+        "direction": "request",
+        "header": "PAYMENT-SIGNATURE",
+        "decoded": {
+          "x402Version": 2,
+          "accepted": {
+            "scheme": "batch-settlement",
+            "network": "stellar:testnet",
+            "amount": "1000000",
+            "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+            "payTo": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+            "maxTimeoutSeconds": 120,
+            "extra": {
+              "channelContract": "CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E",
+              "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+              "withdrawDelay": 900,
+              "areFeesSponsored": true
+            }
+          },
+          "payload": {
+            "type": "refund",
+            "channelConfig": {
+              "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+              "payerAuthorizer": "GAHHNIE7UPNOMRN7SEJM2LZN2TFLXI4MMXJGR3TFC6IDYL63ZHLJ5FTG",
+              "receiver": "GAY6ZVJTNRWYTZ22IMHJKLTRAVVJ5UKL6A5ORLDE25E6NJZCVNU7BS6A",
+              "receiverAuthorizer": "GAD63OGH45I24RPNDQR3G5MGZBBPBBKHD5TVFP2CBFRRYSR25253YGKQ",
+              "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "withdrawDelay": 900,
+              "salt": "4fc17191eebaad592c831b67a8ca46c0033702b0c36ba9fe8c2f2c575d1754fd"
+            },
+            "voucher": {
+              "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+              "maxClaimableAmount": "1950000",
+              "signature": "0d678b7811b7f86f9f52ae182267f96ffe60e6c77f917c725f28743ed8b0b48a296c0cb3a223222b8e923ff0661c7499345f4ad0b986fac51df328d60fdd960c"
+            }
+          }
+        }
+      }
+    ],
+    "snapshots": [
+      {
+        "after": "call A 25",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "250000",
+            "signedMax": "1000000",
+            "clientCharged": "250000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618306,
+            "onchainReadAt": "2026-11-08T05:19:37.747Z"
+          }
+        ]
+      },
+      {
+        "after": "call A 100",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1250000",
+            "signedMax": "1250000",
+            "clientCharged": "1250000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618310,
+            "onchainReadAt": "2026-11-08T05:19:53.325Z"
+          }
+        ]
+      },
+      {
+        "after": "call A 40",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1650000",
+            "signedMax": "2250000",
+            "clientCharged": "1650000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618312,
+            "onchainReadAt": "2026-11-08T05:20:03.409Z"
+          }
+        ]
+      },
+      {
+        "after": "call B 10",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1650000",
+            "signedMax": "2250000",
+            "clientCharged": "1650000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618312,
+            "onchainReadAt": "2026-11-08T05:20:03.409Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "100000",
+            "signedMax": "1000000",
+            "clientCharged": "100000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618325,
+            "onchainReadAt": "2026-11-08T05:21:09.127Z"
+          }
+        ]
+      },
+      {
+        "after": "call B 60",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1650000",
+            "signedMax": "2250000",
+            "clientCharged": "1650000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618312,
+            "onchainReadAt": "2026-11-08T05:20:03.409Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "700000",
+            "signedMax": "1100000",
+            "clientCharged": "700000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "0",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618328,
+            "onchainReadAt": "2026-11-08T05:21:24.181Z"
+          }
+        ]
+      },
+      {
+        "after": "claim",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1650000",
+            "signedMax": "2250000",
+            "clientCharged": "1650000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "1650000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618332,
+            "onchainReadAt": "2026-11-08T05:21:44.827Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "700000",
+            "signedMax": "1100000",
+            "clientCharged": "700000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "700000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618334,
+            "onchainReadAt": "2026-11-08T05:21:54.714Z"
+          }
+        ]
+      },
+      {
+        "after": "claim",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1650000",
+            "signedMax": "2250000",
+            "clientCharged": "1650000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "1650000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618332,
+            "onchainReadAt": "2026-11-08T05:21:44.827Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "700000",
+            "signedMax": "1100000",
+            "clientCharged": "700000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "700000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618334,
+            "onchainReadAt": "2026-11-08T05:21:54.714Z"
+          }
+        ]
+      },
+      {
+        "after": "call A 30",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1950000",
+            "signedMax": "2650000",
+            "clientCharged": "1950000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "1650000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618337,
+            "onchainReadAt": "2026-11-08T05:22:10.624Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "700000",
+            "signedMax": "1100000",
+            "clientCharged": "700000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "700000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618334,
+            "onchainReadAt": "2026-11-08T05:21:54.714Z"
+          }
+        ]
+      },
+      {
+        "after": "refund A",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "1950000",
+            "signedMax": "1950000",
+            "clientCharged": "1950000",
+            "onchain": {
+              "balance": "1950000",
+              "totalClaimed": "1950000",
+              "refundNonce": "1",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618348,
+            "onchainReadAt": "2026-11-08T05:23:06.541Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "700000",
+            "signedMax": "1100000",
+            "clientCharged": "700000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "700000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618334,
+            "onchainReadAt": "2026-11-08T05:21:54.714Z"
+          }
+        ]
+      },
+      {
+        "after": "call A 20",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "2150000",
+            "signedMax": "2950000",
+            "clientCharged": "2150000",
+            "onchain": {
+              "balance": "51950000",
+              "totalClaimed": "1950000",
+              "refundNonce": "1",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618360,
+            "onchainReadAt": "2026-11-08T05:24:04.217Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "700000",
+            "signedMax": "1100000",
+            "clientCharged": "700000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "700000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618334,
+            "onchainReadAt": "2026-11-08T05:21:54.714Z"
+          }
+        ]
+      },
+      {
+        "after": "claim",
+        "state": [
+          {
+            "agent": "A",
+            "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+            "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+            "serverCharged": "2150000",
+            "signedMax": "2950000",
+            "clientCharged": "2150000",
+            "onchain": {
+              "balance": "51950000",
+              "totalClaimed": "2150000",
+              "refundNonce": "1",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618364,
+            "onchainReadAt": "2026-11-08T05:24:23.353Z"
+          },
+          {
+            "agent": "B",
+            "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+            "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+            "serverCharged": "700000",
+            "signedMax": "1100000",
+            "clientCharged": "700000",
+            "onchain": {
+              "balance": "50000000",
+              "totalClaimed": "700000",
+              "refundNonce": "0",
+              "withdrawRequestedAt": "0"
+            },
+            "onchainLedger": 5618365,
+            "onchainReadAt": "2026-11-08T05:24:30.916Z"
+          }
+        ]
+      }
+    ],
+    "final": [
+      {
+        "agent": "A",
+        "channelId": "9a9364b9dff2975bbc478ad9574c2768a17e5f233f1a19041d3334ad6c0e2d81",
+        "payer": "GA7N7R3FL7PIIZTWWPMNI4LGWQRHJ4SSCKAEZVRSZJGHMRZR26JR6F26",
+        "serverCharged": "2150000",
+        "signedMax": "2950000",
+        "clientCharged": "2150000",
+        "onchain": {
+          "balance": "51950000",
+          "totalClaimed": "2150000",
+          "refundNonce": "1",
+          "withdrawRequestedAt": "0"
+        },
+        "onchainLedger": 5618364,
+        "onchainReadAt": "2026-11-08T05:24:23.353Z"
+      },
+      {
+        "agent": "B",
+        "channelId": "4c519e130ec1dcc9df926907fde2bfcfe3ffa72e9311bd28a32dbb8e67c3c8ac",
+        "payer": "GBCEPUH366FX7FD5J7IKC65ECREEJBSMOWJ5HYOVDDATPN2Q6WECBBI3",
+        "serverCharged": "700000",
+        "signedMax": "1100000",
+        "clientCharged": "700000",
+        "onchain": {
+          "balance": "50000000",
+          "totalClaimed": "700000",
+          "refundNonce": "0",
+          "withdrawRequestedAt": "0"
+        },
+        "onchainLedger": 5618365,
+        "onchainReadAt": "2026-11-08T05:24:30.916Z"
+      }
+    ],
+    "summary": {
+      "paidRequests": 7,
+      "depositTransactions": 3,
+      "voucherOnlyRequests": 4,
+      "charged": "2850000",
+      "claimTransactions": 2,
+      "claimed": "2550000",
+      "refunds": 1,
+      "refunded": "48050000",
+      "finalClaimedOnchain": "2850000",
+      "finalReadLedger": 5618365
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@relay-mesh/stellar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stellar exact-scheme helpers: payload builder, auth-entry decoding and signature checks",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@stellar/stellar-sdk": "16.4.1" }
+}

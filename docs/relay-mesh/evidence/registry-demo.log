@@ -1,0 +1,57 @@
+registry CCS7DROW5JWKP3EJWHJ2FAYSB7CCOUEVRV746SNL6TTW6YQKT65Z2OFF
+
+[0] the admin is a 2-of-3 multisig account
+      admin GDVZRSW2CXZLD5TBOLDXEV7WEIV6Y6TFRKB2BZ5RGGSCICTKKOYCZ5LE  (already set up)
+        signer GDVZRSW2CXZLD5TBOLDXEV7WEIV6Y6TFRKB2BZ5RGGSCICTKKOYCZ5LE  weight 1
+        signer GAXU6IUQLVPPJ435NBLUG4XMATDM7F3CKFHGG7VCFRSASSBSNT5HHIMR  weight 1
+        signer GCWDBJXGTZXNMXMBO6X3OV3SXIY2USG6M5LRNJRQ6SJJLM46PNB45Z6C  weight 1
+        threshold for contract authorization: 2
+      housekeeping: slash #4 left pending by an earlier run finalized  tx bb8e6cc006d783e53aede139d597382ce0f22477d3b3f08abf9990b9e5875091
+
+[1] permissionless registration with bonded stake
+      GAWZXATH... already registered
+      GCWAJWRY... already registered
+      total staked: 380.00 XLM
+
+[2] liveness slash, disputed by the operator, reversed by the admin
+      proposed CCS7DROW5JWKP3EJWHJ2FAYSB7CCOUEVRV746SNL6TTW6YQKT65Z2OFF.slash("GCWAJWRYSPEQIUC72ZW4E3ZJ4R...
+      hash to sign bdac22e918112d101c21bf56a57930e23187f9ffc2e74d671d0d36b0fff41185
+      one signature of three: simulation refuses it (Error(Auth, InvalidAction): escalating error to VM trap from failed host function call: require_auth)
+      one signature of three, submitted anyway: FAILED on-chain, no slash recorded  tx 99d223746a8ffb1b80b801e6d98f69f7d5bcf325120aa95c90dbb5280a6effe6
+      two signatures of three: slash #5 of 30 XLM held in escrow, evidence mesh:liveness:f6bdc19cd5ed1cd3...  tx e7f5b2ad0da9f5ad0a26be6e9b3ea14bd56abc93bbed6727581e68612c9fb02f
+      operator disputed  tx 3b236b8fcd9c1a2e19019ad7e5fc0a393a0bcedae144ffdffb5e53e6542f53c4
+      finalizing a disputed slash is refused: finalize_slash would fail: contract error #9
+      signers B and C reversed it; stake back to 200.00 XLM  tx a71c4a6d39b9b2b30761b4fc350bba049b2af7d493d7e02b25f36cee47c8cc67
+
+[3] censorship challenge left unanswered, slashed and finalized without the admin
+      challenge #3 opened with a 1.00 XLM bond, deadline ledger 5077672  tx 039f0bcc037350933aa5543236b80f36468ffc8ca11e03123c35e52b9522a7f0
+      converting it before the deadline: refused: slash_unanswered would fail: contract error #17
+
+      slash #6 of 20.00 XLM raised by the challenger  tx 568bcc7d6f2d665216ce361b0ab87bd6e9de80dd68c0e2fb63c0ebc5c2c1b4fc
+
+      finalized; treasury received 20.00 XLM  tx c8999393fed25425325d7f98059d736d351e12aefab26e232dcb7557ca27cc0e
+
+[4] unbonding delay
+      operator A has 160.00 XLM bonded after the slash, status active
+      unbonding 160.00 XLM, unlocks at ledger 5077700  tx 05c94db95246a4efb914f3607200b5c47a84fa14b2e5d800435b52012560cda5
+      withdrawing before the unlock: refused: withdraw would fail: contract error #7
+
+      withdrew 160.00 XLM  tx 581fae87725e3602f3a8a554c93b73f67cba570d63b6d37fc968e3b05efe20b5
+
+registry state
+  nodes:        2
+  total staked: 200.00 XLM
+  slashes:      6
+
+transactions
+  slash, 1 of 3 signatures (FAILED)    99d223746a8ffb1b80b801e6d98f69f7d5bcf325120aa95c90dbb5280a6effe6
+  slash, 2 of 3 signatures             e7f5b2ad0da9f5ad0a26be6e9b3ea14bd56abc93bbed6727581e68612c9fb02f
+  dispute                              3b236b8fcd9c1a2e19019ad7e5fc0a393a0bcedae144ffdffb5e53e6542f53c4
+  resolve_dispute, 2 of 3 (reversed)   a71c4a6d39b9b2b30761b4fc350bba049b2af7d493d7e02b25f36cee47c8cc67
+  open_challenge                       039f0bcc037350933aa5543236b80f36468ffc8ca11e03123c35e52b9522a7f0
+  slash_unanswered (censorship)        568bcc7d6f2d665216ce361b0ab87bd6e9de80dd68c0e2fb63c0ebc5c2c1b4fc
+  finalize_slash                       c8999393fed25425325d7f98059d736d351e12aefab26e232dcb7557ca27cc0e
+  begin_unbond                         05c94db95246a4efb914f3607200b5c47a84fa14b2e5d800435b52012560cda5
+  withdraw                             581fae87725e3602f3a8a554c93b73f67cba570d63b6d37fc968e3b05efe20b5
+
+REGISTRY DEMO PASSED

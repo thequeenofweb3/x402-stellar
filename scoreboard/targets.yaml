@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Scoreboard targets. EDITED BY THE USER ONLY (agents are blocked by .claude/hooks/guard-edit.sh).
+# ENGINEERING.md rule S9: only facilitators that publicly advertise a Stellar TESTNET endpoint.
+# The runner (M7) refuses any target not listed here, any target in optouts.yaml,
+# and publishes nothing whose notice_sent date is less than 14 days old.
+#
+# Entry format:
+# - id: <stable slug>
+#   name: <operator / product name>
+#   url: <https facilitator base URL, testnet>
+#   advertised_at: <URL where the operator publishes this endpoint>
+#   ours: false               # true for our own reference nodes (S12 flag)
+#   approved_by_user: <yyyy-mm-dd>
+#   notice_sent: <yyyy-mm-dd or null>
+#   contact: <public issue tracker or security contact>
+targets: []

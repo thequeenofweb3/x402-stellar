@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Pinned in M2 (XST-002): Rust 1.97.1 rebuilds the three contracts byte-identical to
+# the Wasm deployed on testnet on 2026-10-07 (a0098a2d…, 86e4b61c…, 73eb0039…).
+# Unpinned stable 1.99.1 produced different bytes. Same pin as channel/.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32v1-none"]
+profile = "minimal"

@@ -1,0 +1,58 @@
+---
+title: Run the demo
+description: Commands to run the paid API, the local facilitator, the agents and the web app on Stellar testnet.
+---
+{/* SPDX-License-Identifier: Apache-2.0 */}
+import GateBadge from '../../../components/kit/GateBadge.astro';
+
+<GateBadge kind="testnet-only" description="Writes go to Stellar testnet only, signed with throwaway keys generated at runtime and kept in the gitignored .cache/ folder." /> <GateBadge kind="demo-only" />
+
+Everything runs on your machine. The only network traffic is to the public Stellar **testnet** RPC (`soroban-testnet.stellar.org`) and friendbot. Throwaway keys are created on first run in `.cache/batch-settlement/demo-keys.json` (gitignored, mode 600). No mainnet access of any kind.
+
+## Requirements
+
+Node 22.18 or newer (24 used here), pnpm 10.22.0. Rust is only needed to rebuild the contract; the demo reuses the deployment recorded on 2026-11-04 if it is still live on testnet, and deploys the committed build otherwise.
+
+## Offline: tests and the web app
+
+```sh
+cd x402-stellar               # repository root
+pnpm install
+cd packages/scheme-batch-settlement
+pnpm test                      # 35 offline tests, including the three x402 roles over localhost HTTP
+cd ../../web && pnpm build && pnpm preview   # http://localhost:4173
+```
+
+The web app's recorded sections come from committed fixtures and work offline.
+
+## Live: paid API, facilitator and agents on testnet
+
+```sh
+cd x402-stellar/packages/scheme-batch-settlement
+pnpm demo:serve                # 127.0.0.1:8402, about a minute to fund accounts with friendbot
+```
+
+Then open the web app and go to **Live session**. Or use it directly:
+
+```sh
+curl -i 'http://127.0.0.1:8402/api/primes?count=5'          # 402 with PAYMENT-REQUIRED
+curl http://127.0.0.1:8402/facilitator/supported
+curl -X POST -H 'content-type: application/json' -d '{"agent":"A","count":25}' http://127.0.0.1:8402/demo/call
+curl -X POST http://127.0.0.1:8402/demo/claim
+curl -X POST -H 'content-type: application/json' -d '{"agent":"A"}' http://127.0.0.1:8402/demo/refund
+```
+
+| Flag | Effect |
+|---|---|
+| `--port N` | Listen on another port (the web app takes `?server=http://127.0.0.1:N`) |
+| `--deploy` | Deploy a fresh channel contract instead of reusing the recorded one (needs `bash scripts/build-wasm.sh`) |
+| `--fresh` | New throwaway keys |
+
+## Record a session
+
+```sh
+pnpm demo:session              # about 7 minutes; writes fixtures/batch-settlement/testnet/demo-session.json
+cd web && pnpm demo:data && pnpm build
+```
+
+On this machine the testnet scripts need `NODE_OPTIONS=--dns-result-order=ipv4first` (no IPv6 route); the `demo:*` scripts set it.

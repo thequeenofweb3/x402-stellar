@@ -1,0 +1,28 @@
+---
+title: x402 batch settlement on Stellar
+description: A draft Stellar binding for the x402 batch-settlement scheme, with a DEMO-ONLY testnet reference implementation.
+---
+{/* SPDX-License-Identifier: Apache-2.0 */}
+import GateBadge from '../../components/kit/GateBadge.astro';
+import ProvenanceChip from '../../components/kit/ProvenanceChip.astro';
+import GateNotice from '../../components/kit/GateNotice.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+<GateBadge kind="demo-only" /> <GateBadge kind="testnet-only" description="Writes go to Stellar testnet only, signed with throwaway keys generated at runtime and kept in the gitignored .cache/ folder." /> <GateBadge kind="unaudited" /> <GateBadge kind="gate" gateId="G-VALUE" state="closed" />
+
+x402 lets an HTTP API answer `402 Payment Required` and get paid per request. The `batch-settlement` scheme makes that cheap for high-frequency clients such as AI agents: the client escrows funds once in a channel, then pays each request with a signed **cumulative voucher**. Nothing touches the chain per request. The server later redeems the newest vouchers of many channels in **one claim transaction**, and can charge less than the signed ceiling (dynamic pricing).
+
+Upstream x402 has `batch-settlement` bindings for EVM and SVM. This project drafts the Stellar one, for [x402-foundation/x402#3341](https://github.com/x402-foundation/x402/issues/3341), and backs it with a Soroban channel contract, a TypeScript client, facilitator and paid-API server, and testnet runs.
+
+On testnet, 7 paid requests over 2 channels were settled by a single claim transaction, which paid 0.535 XLM against 0.61 XLM the agents had signed. <ProvenanceChip kind="testnet" date="2026-11-04" source="fixtures/batch-settlement/testnet/e2e-run.json" href="https://stellar.expert/explorer/testnet/tx/7bb7406413459604a304e071eedd7a1caff5ba1c302babd82b1b65657befc324" />
+
+<GateNotice tone="serious" title="Draft, not posted upstream" reference="Gates G-OUTREACH, G-VALUE, G-CRYPTO: docs/GATES.md">
+  The binding is draft-0 and has not been posted to x402 (the user posts). The contract and TypeScript are unaudited, DEMO-ONLY and run on testnet only. Related work exists (one-way-channel, Renn and others); see PRIOR-ART.md in the project. Nothing here claims to be the first.
+</GateNotice>
+
+<CardGrid>
+  <LinkCard title="Run the demo" description="Paid API, local facilitator and two agents on testnet, with the web app." href="guides/run-the-demo/" />
+  <LinkCard title="How a request is paid" description="The three headers, the deposit, the voucher, the claim." href="guides/http-flow/" />
+  <LinkCard title="The binding (draft)" description="scheme_batch_settlement_stellar.md as it would be proposed upstream." href="spec/binding/" />
+  <LinkCard title="Measurements" description="Every number, from committed testnet captures." href="evidence/measurements/" />
+</CardGrid>

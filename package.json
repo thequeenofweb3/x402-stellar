@@ -1,0 +1,60 @@
+{
+  "name": "@sik/x402-stellar",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DEMO-ONLY, TESTNET-ONLY, unaudited, in assembly. Planned: x402 payments on Stellar with a conformance scoreboard for Stellar facilitators, failover across operators, and a draft Stellar binding of the x402 batch-settlement scheme.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.22.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.relay-mesh.json --noEmit",
+    "test": "vitest run",
+    "test:pg": "vitest run --no-file-parallelism packages/store packages/mesh/test/service.test.ts",
+    "setup:testnet": "tsx scripts/relay-mesh/setup-testnet.ts",
+    "e2e": "tsx scripts/relay-mesh/e2e.ts",
+    "conformance": "tsx packages/conformance/src/cli.ts",
+    "node:start": "tsx packages/facilitator/src/cli.ts",
+    "mesh:start": "tsx packages/mesh/src/cli.ts",
+    "demo:server": "tsx packages/demo/src/resource-server.ts",
+    "demo:agent": "tsx packages/demo/src/agent-cli.ts",
+    "mcp:start": "tsx packages/mcp/src/cli.ts",
+    "contracts:build": "cd contracts && CARGO_BUILD_JOBS=2 stellar contract build",
+    "contracts:test": "cd contracts && CARGO_BUILD_JOBS=2 cargo test",
+    "contracts:deploy": "tsx scripts/relay-mesh/deploy-contracts.ts",
+    "registry:demo": "tsx scripts/relay-mesh/registry-demo.ts",
+    "admin:multisig": "tsx scripts/relay-mesh/admin-multisig.ts",
+    "board:check": "tsx scripts/relay-mesh/board-check.ts",
+    "check:relay-mesh": "pnpm run typecheck && pnpm run test",
+    "check:batch-settlement": "pnpm --filter @sik/x402-batch-settlement run check && pnpm --filter @sik/x402-batch-settlement-demo run typecheck && pnpm --filter @sik/x402-batch-settlement-demo run test && pnpm --filter @sik/x402-batch-settlement-demo run build && pnpm --filter @sik/x402-batch-settlement-docs run build",
+    "check:all": "bash scripts/check.sh"
+  },
+  "dependencies": {
+    "@relay-mesh/protocol": "workspace:*",
+    "@relay-mesh/stellar": "workspace:*",
+    "@relay-mesh/store": "workspace:*",
+    "@relay-mesh/facilitator": "workspace:*",
+    "@relay-mesh/gateway": "workspace:*",
+    "@relay-mesh/conformance": "workspace:*",
+    "@relay-mesh/mesh": "workspace:*",
+    "@relay-mesh/mcp": "workspace:*",
+    "@relay-mesh/demo": "workspace:*",
+    "@stellar/stellar-sdk": "16.4.1",
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "@x402/stellar@2.28.0>@stellar/stellar-sdk": "16.4.1",
+      "follow-redirects": "1.16.2"
+    }
+  }
+}

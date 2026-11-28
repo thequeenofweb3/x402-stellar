@@ -1,0 +1,44 @@
+---
+title: How a request is paid
+description: The three x402 headers and the channel lifecycle, as the paid API, facilitator and agent in this project implement them.
+---
+{/* SPDX-License-Identifier: Apache-2.0 */}
+
+Three roles, three headers, base64 JSON each (x402 `specs/transports-v2/http.md` header names; not yet checked against `@x402/core`, XBS-011).
+
+| Step | From → to | Header | What it carries |
+|---|---|---|---|
+| 1 | API → agent, `402` | `PAYMENT-REQUIRED` | `scheme: batch-settlement`, `network: stellar:testnet`, `amount` (per-request ceiling), `asset` (SEP-41 token), `payTo`, `extra.channelContract`, `extra.receiverAuthorizer`, `extra.withdrawDelay` |
+| 2 | agent → API | `PAYMENT-SIGNATURE` | `deposit` payload on the first call (channel config, voucher, a deposit transaction with a short-lived payer auth entry) or a `voucher` payload after that |
+| 3 | API → facilitator | JSON `POST /verify` | stateless checks plus a read of the channel |
+| 4 | API → facilitator, deposit only | JSON `POST /settle` | the facilitator rebuilds the deposit with its own source account, simulates, pays the fee and submits |
+| 5 | API → agent, `200` | `PAYMENT-RESPONSE` | `chargedAmount` (at most the ceiling), `channelState.chargedCumulativeAmount` |
+| later | API → facilitator | JSON `POST /settle` `type: claim` | one transaction for every channel with unclaimed charges, signed once by the receiver authorizer |
+
+## The voucher
+
+A voucher is an ed25519 signature by the agent's `payerAuthorizer` key over
+
+```text
+"x402-batch-settlement:stellar:voucher:v1" ‖ sha256(passphrase) ‖ xdr(contract) ‖ channelId ‖ i128be(maxClaimableAmount)
+```
+
+`maxClaimableAmount` is cumulative: the previous charged total plus this request's ceiling. There is no ledger number in it, so it does not expire the way a Soroban auth entry does (see the spike). Each new voucher supersedes the last.
+
+## Agent rules (client verification)
+
+- Deposit only into a channel contract on its own allowlist, and never more than its local cap.
+- Advance its watermark only when `chargedAmount <= amount` and the reported cumulative equals previous plus charged.
+- Adopt a corrective 402 (`cumulative_amount_mismatch`) only if the server returns the agent's own last voucher and it verifies.
+- After a refund, or when the escrow runs out, top up with a new deposit.
+
+## Server rules
+
+- One paid request per channel at a time (lock).
+- Precheck the voucher against its own watermark; on mismatch answer with a corrective 402.
+- Charge after the handler runs; claim later, in batches, at the actual charge rather than the ceiling.
+- Watch for `withdraw_requested` and claim before the delay ends.
+
+## Refund
+
+The agent sends a zero-charge voucher (`maxClaimableAmount` equal to what it has been charged) to `POST /api/refund`. The server claims what it earned, then the facilitator calls `refund` with the receiver authorizer's signature over `(channelId, nonce, amount)`. Today that is two transactions when a claim is outstanding (XBS-012 proposes `claim_and_refund`).

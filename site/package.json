@@ -1,0 +1,21 @@
+{
+  "name": "@sik/x402-batch-settlement-docs",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Docs for the draft Stellar binding of the x402 batch-settlement scheme and its DEMO-ONLY reference implementation.",
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "dev": "node scripts/sync.mjs && astro dev",
+    "build": "node scripts/sync.mjs && astro build",
+    "preview": "astro preview --port 4321"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.42.7",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "astro": "7.4.2"
+  },
+  "engines": { "node": ">=22.18" }
+}

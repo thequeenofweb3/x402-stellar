@@ -1,0 +1,27 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Tasks (prefix XST)
+
+One ticket per milestone to start; the Lead splits any ticket over about 100 changed lines. Status: `TODO`, `IN-PROGRESS (date)`, `BLOCKED(<reason>)`, `DONE(date, one line)`. Only the user sets DONE (ENGINEERING.md section 5). Earlier ids stay valid: `XBS-NNN` in `docs/batch-settlement/TASKS.md` after M3.
+
+| Id | Milestone | Tier | Depends on | Status |
+|---|---|---|---|---|
+| XST-001 | M1 Backup and monorepo scaffold | B | none | IN-PROGRESS (2026-11-28; reviewed and verified, awaiting user sign-off) |
+| XST-002 | M2 relay-mesh moves in | B | XST-001 | IN-PROGRESS (2026-11-28; reviewed and verified, awaiting user sign-off) |
+| XST-003 | M3 x402-batch-settlement moves in | B | XST-001 | IN-PROGRESS (2026-11-28; reviewed and verified, awaiting user sign-off) |
+| XST-004 | M4 #3341 reply ready to send | C | XST-003 | TODO |
+| XST-005 | M5 One toolchain | B | XST-002, XST-003 | TODO |
+| XST-006 | M6 CI, one docs set, naming, freezes | B | XST-005 | TODO |
+| XST-007 | M7 Conformance against any facilitator | A | XST-006 | TODO |
+| XST-008 | M8 Scoreboard with history | A | XST-007 | TODO |
+| XST-009 | M9 Stellar mainnet x402 index (read-only) | B | XST-007 | TODO |
+| XST-010 | M10 Gateway routes across outside operators | A | XST-008 | TODO |
+| XST-011 | M11 One wire layer and the failover client package | A | XST-010 | TODO |
+| XST-012 | M12 Channel contract v2 (changes bytes) | A | XST-003 | TODO |
+| XST-013 | M13 Batch settlement through the node | A | XST-011, XST-012 | TODO |
+| XST-014 | M14 Report and one web console | C | XST-009, XST-013 | TODO |
+| XST-015 | M15 MVP release | C | XST-014 | TODO |
+
+## Open decisions for the user
+- Project name and repository.
+- Git: agents commit on branches, or the user keeps all commits.
+- First scoreboard targets in `scoreboard/targets.yaml`.

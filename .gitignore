@@ -1,0 +1,28 @@
+# Node
+node_modules/
+dist/
+out/
+.astro/
+*.log
+!docs/**/evidence/*.log
+.DS_Store
+
+# Rust
+target/
+contracts/**/test_snapshots/
+# channel/**/test_snapshots/ stay tracked (batch-settlement tracked them)
+
+# G-SECRETS: never commit keys or local state
+.cache/
+.relaymesh/
+.env
+.env.*
+!.env.example
+*.secret
+*.key
+
+# Market and engineering research: private until the user decides to publish
+research_notes/
+
+# Ticket logs can be large; CONTRACT, reviews and EVIDENCE stay tracked
+work/*/logs/

@@ -1,0 +1,173 @@
+{
+  "provenance": {
+    "script": "scripts/spike.ts",
+    "rpc": "https://soroban-testnet.stellar.org",
+    "network": "stellar:testnet",
+    "capturedAt": "2026-11-04T00:30:06.698Z",
+    "protocolVersion": 30,
+    "latestLedgerAtStart": 5545696,
+    "note": "Testnet throwaway keys; public keys only. Native XLM SAC transfer of 1 stroop used as the auth-requiring call."
+  },
+  "networkSettings": {
+    "maxEntryTtl": 3110400,
+    "stateArchival": {
+      "wire": {
+        "type": 8,
+        "configSetting": {
+          "configSettingID": 10,
+          "stateArchivalSettings": {
+            "maxEntryTtl": 3110400,
+            "minTemporaryTtl": 720,
+            "minPersistentTtl": 120960,
+            "persistentRentRateDenominator": "1215",
+            "tempRentRateDenominator": "2430",
+            "maxEntriesToArchive": 1000,
+            "liveSorobanStateSizeWindowSampleSize": 30,
+            "liveSorobanStateSizeWindowSamplePeriod": 64,
+            "evictionScanSize": 500000,
+            "startingEvictionScanLevel": 7
+          }
+        }
+      },
+      "lastModified": 2332
+    },
+    "contractLedgerCostV0": {
+      "wire": {
+        "type": 8,
+        "configSetting": {
+          "configSettingID": 2,
+          "contractLedgerCost": {
+            "ledgerMaxDiskReadEntries": 2000,
+            "ledgerMaxDiskReadBytes": 400000,
+            "ledgerMaxWriteLedgerEntries": 2000,
+            "ledgerMaxWriteBytes": 297000,
+            "txMaxDiskReadEntries": 200,
+            "txMaxDiskReadBytes": 200000,
+            "txMaxWriteLedgerEntries": 200,
+            "txMaxWriteBytes": 132096,
+            "feeDiskReadLedgerEntry": "781",
+            "feeWriteLedgerEntry": "1250",
+            "feeDiskRead1Kb": "223",
+            "sorobanStateTargetSizeBytes": "7000000000",
+            "rentFee1KbSorobanStateSizeLow": "-17000",
+            "rentFee1KbSorobanStateSizeHigh": "10000",
+            "sorobanStateRentFeeGrowthFactor": 5000
+          }
+        }
+      },
+      "lastModified": 5385212
+    },
+    "contractComputeV0": {
+      "wire": {
+        "type": 8,
+        "configSetting": {
+          "configSettingID": 1,
+          "contractCompute": {
+            "ledgerMaxInstructions": "580000000",
+            "txMaxInstructions": "400000000",
+            "feeRatePerInstructionsIncrement": "3",
+            "txMemoryLimit": 41943040
+          }
+        }
+      },
+      "lastModified": 5194532
+    }
+  },
+  "payer": "GDOS2V4QUOB2J2HMYMMRQYFJZCNAAIOWDAR55TCMKJ5VQ2O24E2XYCI2",
+  "txSource": "GB4D7K66GOZXPWE43T2RZ5VZSQFHY2Y6626U5L6H5ND5CHV4JTOMEZEQ",
+  "sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "simulation": {
+    "rows": [
+      {
+        "latestLedgerBeforeSigning": 5545699,
+        "simLatestLedger": 5545700,
+        "signatureExpirationLedger": 8656096,
+        "expMinusSimLatest": 3110396,
+        "ok": true
+      },
+      {
+        "latestLedgerBeforeSigning": 5545700,
+        "simLatestLedger": 5545701,
+        "signatureExpirationLedger": 8656098,
+        "expMinusSimLatest": 3110397,
+        "ok": true
+      },
+      {
+        "latestLedgerBeforeSigning": 5545701,
+        "simLatestLedger": 5545702,
+        "signatureExpirationLedger": 8656100,
+        "expMinusSimLatest": 3110398,
+        "ok": true
+      },
+      {
+        "latestLedgerBeforeSigning": 5545702,
+        "simLatestLedger": 5545703,
+        "signatureExpirationLedger": 8656102,
+        "expMinusSimLatest": 3110399,
+        "ok": true
+      },
+      {
+        "latestLedgerBeforeSigning": 5545703,
+        "simLatestLedger": 5545704,
+        "signatureExpirationLedger": 8656104,
+        "expMinusSimLatest": 3110400,
+        "ok": false,
+        "error": "HostError: Error(Auth, InvalidInput)\n\nEvent log (newest first):\n   0: [Diagnostic Event] contract:CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC, topics:[error, Error(Auth, InvalidInput)], data:[\"signature expiration is too late\", GDOS2V4QUOB2J2HMYMMRQYFJZCNAAIOWDAR55TCMKJ5VQ2O24E2XYCI2, 8656103, 8656104]\n   1: [Diagnostic Event] topics:[fn_call, CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB"
+      },
+      {
+        "latestLedgerBeforeSigning": 5545704,
+        "simLatestLedger": 5545705,
+        "signatureExpirationLedger": 8656106,
+        "expMinusSimLatest": 3110401,
+        "ok": false,
+        "error": "HostError: Error(Auth, InvalidInput)\n\nEvent log (newest first):\n   0: [Diagnostic Event] contract:CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC, topics:[error, Error(Auth, InvalidInput)], data:[\"signature expiration is too late\", GDOS2V4QUOB2J2HMYMMRQYFJZCNAAIOWDAR55TCMKJ5VQ2O24E2XYCI2, 8656104, 8656106]\n   1: [Diagnostic Event] topics:[fn_call, CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB"
+      },
+      {
+        "latestLedgerBeforeSigning": 5545705,
+        "simLatestLedger": 5545706,
+        "signatureExpirationLedger": 8656205,
+        "expMinusSimLatest": 3110499,
+        "ok": false,
+        "error": "HostError: Error(Auth, InvalidInput)\n\nEvent log (newest first):\n   0: [Diagnostic Event] contract:CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC, topics:[error, Error(Auth, InvalidInput)], data:[\"signature expiration is too late\", GDOS2V4QUOB2J2HMYMMRQYFJZCNAAIOWDAR55TCMKJ5VQ2O24E2XYCI2, 8656105, 8656205]\n   1: [Diagnostic Event] topics:[fn_call, CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB"
+      }
+    ],
+    "maxAcceptedOffset": 3110399,
+    "minRejectedOffset": 3110400
+  },
+  "submissionAtMaxAcceptedOffset": {
+    "signatureExpirationLedger": 8656106,
+    "latestLedgerAtSigning": 5545707,
+    "hash": "4fb7e2fff71569e3e7b9f7105c299d89b0690a9cc98d821fc21fe755b7c6ab24",
+    "ledger": 5545709,
+    "status": "SUCCESS",
+    "resultXdr": "AAAAAAABm5wAAAAAAAAAAQAAAAAAAAAYAAAAAJIuClwJMwCydChVrTOGDuWwDWVR6xNaQr3GyWSQCUy/AAAAAA=="
+  },
+  "submissionPastCeiling": {
+    "signatureExpirationLedger": 8656130,
+    "latestLedgerAtSigning": 5545710,
+    "hash": "8454b2cf3c606eb2ba289c1d3d6427245eeb9dc39a04562eeedb16a4804541b0",
+    "ledger": 5545713,
+    "status": "FAILED",
+    "resultXdr": "AAAAAAAAIa7/////AAAAAQAAAAAAAAAY/////gAAAAA=",
+    "resultDecoded": {
+      "feeCharged": "8622",
+      "result": {
+        "code": -1,
+        "results": [
+          {
+            "code": 0,
+            "tr": {
+              "type": 24,
+              "invokeHostFunctionResult": {
+                "code": -2
+              }
+            }
+          }
+        ]
+      },
+      "ext": {
+        "v": 0
+      }
+    }
+  }
+}

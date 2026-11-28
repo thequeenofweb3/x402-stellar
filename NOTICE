@@ -1,0 +1,11 @@
+x402-stellar
+Copyright 2026 the Stellar Institutional Kit contributors
+
+Licensed under the Apache License, Version 2.0.
+
+Merged from two Stellar Institutional Kit projects written by the kit
+contributors: x402-batch-settlement (Apache-2.0, SPDX headers on every file)
+and relay-mesh (declared Apache-2.0 in contracts/Cargo.toml; covered by the
+kit's Apache-2.0 licence; SPDX headers are added when it moves in, M2).
+No third-party source code is included. OpenZeppelin's relayer and x402
+facilitator plugin (AGPL-3.0) are referenced for ideas only (gate G-LICENCE).

@@ -1,0 +1,9 @@
+{
+  "name": "@relay-mesh/store",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Postgres storage (embedded PGlite by default, real server via DATABASE_URL) and the Relay Mesh schema",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@electric-sql/pglite": "^0.5.8", "pg": "^8.16.0" }
+}

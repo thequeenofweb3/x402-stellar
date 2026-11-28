@@ -1,0 +1,9 @@
+{
+  "name": "@relay-mesh/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "x402 v2 wire types, schemas and HTTP header codecs shared by every Relay Mesh package",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "zod": "^3.25.76" }
+}

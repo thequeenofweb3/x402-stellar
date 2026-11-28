@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "sik-x402-batch-settlement-channel"
+description = "DEMO-ONLY reference channel contract for a draft Stellar binding of the x402 batch-settlement scheme. Unaudited. Testnet only."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.sik]
+status = "DEMO-ONLY"
+gates = ["G-VALUE", "G-CRYPTO"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ed25519-dalek = { workspace = true }

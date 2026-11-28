@@ -1,0 +1,9 @@
+{
+  "name": "@relay-mesh/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Relay Gateway: health and reputation ordered failover across x402 facilitators",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@relay-mesh/protocol": "workspace:*" }
+}

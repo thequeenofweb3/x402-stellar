@@ -1,0 +1,46 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true
+  },
+  "include": [
+    "packages/protocol/src/**/*.ts",
+    "packages/stellar/src/**/*.ts",
+    "packages/facilitator/src/**/*.ts",
+    "packages/gateway/src/**/*.ts",
+    "packages/conformance/src/**/*.ts",
+    "packages/mesh/src/**/*.ts",
+    "packages/store/src/**/*.ts",
+    "packages/mcp/src/**/*.ts",
+    "packages/demo/src/**/*.ts",
+    "packages/protocol/test/**/*.ts",
+    "packages/stellar/test/**/*.ts",
+    "packages/facilitator/test/**/*.ts",
+    "packages/gateway/test/**/*.ts",
+    "packages/conformance/test/**/*.ts",
+    "packages/mesh/test/**/*.ts",
+    "packages/store/test/**/*.ts",
+    "packages/mcp/test/**/*.ts",
+    "packages/demo/test/**/*.ts",
+    "scripts/relay-mesh/**/*.ts",
+    "vitest.config.ts"
+  ]
+}

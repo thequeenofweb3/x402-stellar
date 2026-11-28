@@ -1,0 +1,9 @@
+{
+  "name": "@relay-mesh/mesh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mesh discovery, health and reputation service plus the public health board",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@relay-mesh/store": "workspace:*", "@relay-mesh/conformance": "workspace:*", "@stellar/stellar-sdk": "16.4.1", "hono": "^4.9.0", "@hono/node-server": "^1.19.0" }
+}

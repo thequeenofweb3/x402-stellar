@@ -1,0 +1,24 @@
+---
+title: Status and limits
+description: What works today, what is a draft, and what is not built, with ticket ids.
+---
+{/* SPDX-License-Identifier: Apache-2.0 */}
+import GateBadge from '../../components/kit/GateBadge.astro';
+
+<GateBadge kind="demo-only" /> <GateBadge kind="unaudited" /> <GateBadge kind="gate" gateId="G-VALUE" state="closed" />
+
+| Part | State |
+|---|---|
+| Channel contract (`contracts/channel`, soroban-sdk 25.3.2) | Works on testnet. 19 unit tests, clippy clean. Unaudited, DEMO-ONLY |
+| TypeScript encoders, client, facilitator, voucher manager | Work. Cross-language vectors match the Rust output |
+| x402 HTTP layer: paid API, facilitator over HTTP, paying agent | Works offline (tests) and on testnet (recorded session 2026-11-08) |
+| Binding spec, #3341 comment, PR text | Drafts in `drafts/`, not posted (XBS-018, the user posts) |
+| `@x402/core` wiring | Not built (XBS-011) |
+| `claim_and_refund` in one call | Not built (XBS-012) |
+| Facilitator-managed voucher mode | Not built (XBS-013) |
+| Smart-wallet payer | Not run (XBS-010) |
+| Claim against an archived channel entry | Not tested (XBS-016) |
+| Smaller TTL extension | Not built (XBS-017) |
+| Independent third vector implementation | Not built (XBS-015), required by G-CRYPTO before any value |
+| Mainnet `max_entry_ttl` | Not read (XBS-009) |
+| Mainnet deployment | Never (G-VALUE). Needs an audit, a value cap and written approval |

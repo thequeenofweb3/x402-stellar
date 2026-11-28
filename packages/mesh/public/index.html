@@ -1,0 +1,115 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay Mesh / Node Health Board</title>
+<meta name="description" content="Uptime, latency, last settlement and reputation for every x402 facilitator node in the Relay Mesh federation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Loaded without blocking: a stylesheet in the head holds back the page's script until it
+     arrives, and on a slow link the board would sit empty waiting for a font. The CSS names
+     system fallbacks, so the board works at once and re-renders if the fonts come. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0a0a'/%3E%3Crect x='3' y='3' width='10' height='10' fill='%23ff2a2a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/board.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="mast">
+  <div class="mast__id">
+    <samp>[ X402 / STELLAR / FACILITATOR FEDERATION ]</samp>
+    <samp id="clock">----</samp>
+  </div>
+  <h1 class="mast__title">Relay<br>Mesh</h1>
+  <dl class="readout" id="readout">
+    <div><dt>Nodes up</dt><dd><output id="r-up">--</output><small id="r-total">/ --</small></dd></div>
+    <div><dt>Rescued by failover</dt><dd><output id="r-rescued">--</output></dd></div>
+    <div><dt>Settlements reported</dt><dd><output id="r-settled">--</output></dd></div>
+    <div><dt>Network</dt><dd><output id="r-network" class="sm">--</output></dd></div>
+    <div><dt>Conformance spec</dt><dd><output id="r-spec" class="sm">--</output></dd></div>
+    <div><dt>Last probe cycle</dt><dd><output id="r-probe" class="sm">--</output></dd></div>
+  </dl>
+</header>
+
+<div class="stripe" aria-hidden="true"></div>
+
+<main>
+  <section class="unit" aria-labelledby="h-nodes">
+    <div class="unit__head">
+      <h2 id="h-nodes">01 / Node register</h2>
+      <samp id="link-state">&gt;&gt;&gt; ACQUIRING</samp>
+    </div>
+    <div class="scroll">
+      <table class="register" id="register">
+        <thead>
+          <tr>
+            <th scope="col">Node</th>
+            <th scope="col">Operator</th>
+            <th scope="col">Membership</th>
+            <th scope="col">State</th>
+            <th scope="col" class="n">Uptime 24h</th>
+            <th scope="col" class="n">Latency p50</th>
+            <th scope="col" class="n">Correct</th>
+            <th scope="col" class="n">Score</th>
+            <th scope="col">Last settlement</th>
+            <th scope="col" class="n">Stake</th>
+            <th scope="col">Conformance</th>
+          </tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="11" class="empty">/// NO DATA YET</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="unit" aria-labelledby="h-detail">
+    <div class="unit__head">
+      <h2 id="h-detail">02 / Node telemetry</h2>
+      <div class="tabs" role="group" aria-label="History window">
+        <button type="button" data-window="1h" aria-pressed="true">1H</button>
+        <button type="button" data-window="24h" aria-pressed="false">24H</button>
+        <button type="button" data-window="7d" aria-pressed="false">7D</button>
+        <button type="button" data-window="30d" aria-pressed="false">30D</button>
+      </div>
+    </div>
+    <div class="detail" id="detail">
+      <p class="empty">/// SELECT A NODE FROM THE REGISTER</p>
+    </div>
+  </section>
+
+  <section class="unit split">
+    <div aria-labelledby="h-test">
+      <div class="unit__head"><h2 id="h-test">03 / Self-certify</h2><samp>NO APPROVAL REQUIRED</samp></div>
+      <form id="selftest" class="form">
+        <label for="endpoint">Facilitator endpoint URL</label>
+        <div class="form__row">
+          <input id="endpoint" name="endpoint" type="url" required placeholder="https://facilitator.example.org" autocomplete="off" spellcheck="false">
+          <button type="submit" id="run">Run suite &gt;&gt;&gt;</button>
+        </div>
+        <p class="hint">Runs the public conformance suite against the endpoint, including real test settlements. About a minute on a healthy link, several on a slow one. Progress is shown case by case.</p>
+      </form>
+      <div id="test-out" class="testout" aria-live="polite"></div>
+    </div>
+    <div aria-labelledby="h-slash">
+      <div class="unit__head"><h2 id="h-slash">04 / Slash ledger</h2><samp id="registry">REGISTRY: --</samp></div>
+      <div class="scroll">
+        <table class="register register--tight">
+          <thead><tr><th scope="col">#</th><th scope="col">Node</th><th scope="col">Reason</th><th scope="col" class="n">Amount</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead>
+          <tbody id="slashes"><tr><td colspan="6" class="empty">/// NO SLASH EVENTS</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <samp>RELAY MESH / HEALTH BOARD / REV 0.1</samp>
+  <samp>DATA: <a href="/v1/nodes">/V1/NODES</a> · <a href="/v1/status">/V1/STATUS</a> · <a href="/v1/conformance/cases">/V1/CONFORMANCE/CASES</a></samp>
+  <samp>NODES VERIFY AND RELAY. THEY HOLD NO PAYER FUNDS.</samp>
+</footer>
+
+<script src="/board.js" type="module"></script>
+</body>
+</html>
