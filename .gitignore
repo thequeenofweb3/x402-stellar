@@ -26,3 +26,8 @@ research_notes/
 
 # Ticket logs can be large; CONTRACT, reviews and EVIDENCE stay tracked
 work/*/logs/
+
+# Local planning and agent rules, kept out of git
+CLAUDE.md
+ENGINEERING.md
+MILESTONES.md

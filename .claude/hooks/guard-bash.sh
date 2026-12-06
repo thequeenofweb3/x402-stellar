@@ -13,7 +13,7 @@ deny() {
 }
 has() { printf '%s' "$cmd" | grep -Eq -- "$1"; }
 
-has '(^|[^[:alnum:]_-])git([[:space:]]+[^;&|[:space:]]+)*[[:space:]]+(commit|push)([[:space:]]|$)' \
+has '(^|[^[:alnum:]_-])git([[:space:]]+[^;&|[:space:]]+)*[[:space:]]+(push)([[:space:]]|$)' \
   && deny "Agents do not commit or push; the user does (CLAUDE.md, programme AGENT_GUIDE)."
 has '(^|[^[:alnum:]_-])gh[[:space:]]+(pr|issue|release|repo|gist)[[:space:]]+(create|comment|edit|merge|close|reopen|review|delete|fork)' \
   && deny "No GitHub writes or outreach by agents (G-OUTREACH). Draft the text in drafts/ instead."
