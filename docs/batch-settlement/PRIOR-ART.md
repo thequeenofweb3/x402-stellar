@@ -68,3 +68,16 @@ Searches used: `x402 stellar created:>2026-01-01` (308 repos; filtered on batch,
 - Discord, Telegram and the SDF dev forum (login walls; G-OUTREACH).
 - Private forks and branches of the #3341 author. If they are already drafting the binding, our draft becomes input to that work, not a competitor.
 - crates.io: no x402-specific Rust crate search was run.
+
+## Re-check, 2026-12-05 (XST-004)
+
+Through `gh api`, read-only. Raw output is in `work/XST-004/logs/upstream-recheck.log` (local, gitignored).
+
+- #3341 is open with one comment, by its author (2026-09-01), last updated 2026-09-01 [P]. The comment already cites `stellar-experimental/one-way-channel` and MPP channel mode as precedent.
+- No Stellar binding: `specs/schemes/batch-settlement/` (on `main`, head `ab40a491` a few minutes later) holds the generic spec and the `_cloudflare`, `_evm` and `_svm` bindings; a PR search and a code search for `scheme_batch_settlement_stellar` returned 0 [P].
+- The searches for items created after 2026-11-04 returned only #4210 and #4335 (both closed); the broader `is:pr batch-settlement stellar` search had 9 hits. Judged from titles, none is a Stellar binding [I].
+- `one-way-channel` head is still `25dea1b`, no commit since 2026-11-04 [P]. `stellar-mpp-sdk` has three commits since then: signature verification rules (#97), closing channels with the latest commitment (#92) and an SDK bump (#102); judged from commit titles, none adds an x402 scheme [I].
+- Repository searches: `batch-settlement stellar` returned 1, unrelated (`paul-motron/SwapIT`); `x402 stellar created:>2026-11-04` returned 21, none of whose name or description mentions batch, channel, voucher or session [I].
+- From a 2026-11-27 pass, not re-read here [S]: batch-settlement binding drafts exist for XRPL (#2952, #4107), Cardano (#3580), Bitcoin (#3544), Concordium (#4456) and Hedera (#3466); the x402.org testnet facilitator advertised `batch-settlement` only on Base Sepolia.
+
+Not re-checked since 2026-11-04: Renn and the other repositories listed above, npm packages, the facilitator table and `mpp-specs`.
