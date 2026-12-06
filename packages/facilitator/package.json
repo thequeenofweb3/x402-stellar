@@ -5,5 +5,5 @@
   "type": "module",
   "description": "Independent x402-on-Stellar facilitator node",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@relay-mesh/store": "workspace:*", "@stellar/stellar-sdk": "16.4.1", "hono": "^4.9.0", "@hono/node-server": "^1.19.0" }
+  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@relay-mesh/store": "workspace:*", "@stellar/stellar-sdk": "17.4.0", "hono": "^4.9.0", "@hono/node-server": "^1.19.0" }
 }

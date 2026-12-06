@@ -47,52 +47,48 @@ export interface DecodedExactTransaction {
 
 export class MalformedTransactionError extends Error {}
 
-/** `credentials.addressV2()` exists from stellar-sdk 16.3 (CAP-71); older XDR lacks it. */
+/** Legacy `address` and CAP-71 `addressV2` credentials carry the same struct. */
 function addressCredentials(
   credentials: xdr.SorobanCredentials,
 ): { kind: CredentialKind; creds?: xdr.SorobanAddressCredentials } {
-  const name = credentials.switch().name;
-  if (name === "sorobanCredentialsAddress") return { kind: "address", creds: credentials.address() };
-  if (name === "sorobanCredentialsAddressV2") {
-    const v2 = (credentials as unknown as { addressV2(): xdr.SorobanAddressCredentials }).addressV2();
-    return { kind: "addressV2", creds: v2 };
-  }
-  if (name === "sorobanCredentialsSourceAccount") return { kind: "sourceAccount" };
+  if (credentials.type === "sorobanCredentialsAddress") return { kind: "address", creds: credentials.address };
+  if (credentials.type === "sorobanCredentialsAddressV2") return { kind: "addressV2", creds: credentials.addressV2 };
+  if (credentials.type === "sorobanCredentialsSourceAccount") return { kind: "sourceAccount" };
   return { kind: "other" };
 }
 
 export function decodeAuthEntry(raw: xdr.SorobanAuthorizationEntry): DecodedAuthEntry {
-  const { kind, creds } = addressCredentials(raw.credentials());
-  const root = raw.rootInvocation();
-  const fn = root.function();
+  const { kind, creds } = addressCredentials(raw.credentials);
+  const root = raw.rootInvocation;
+  const fn = root.function;
   let invocation: DecodedAuthEntry["invocation"];
-  if (fn.switch().name === "sorobanAuthorizedFunctionTypeContractFn") {
-    const c = fn.contractFn();
+  if (fn.type === "sorobanAuthorizedFunctionTypeContractFn") {
+    const c = fn.contractFn;
     invocation = {
-      contract: Address.fromScAddress(c.contractAddress()).toString(),
-      functionName: c.functionName().toString(),
-      args: c.args(),
+      contract: Address.fromScAddress(c.contractAddress).toString(),
+      functionName: c.functionName.toString(),
+      args: c.args,
     };
   }
   return {
     raw,
     credentialKind: kind,
-    address: creds ? Address.fromScAddress(creds.address()).toString() : undefined,
-    nonce: creds ? BigInt(creds.nonce().toString()) : undefined,
-    signatureExpirationLedger: creds?.signatureExpirationLedger(),
-    signed: creds ? creds.signature().switch().name !== "scvVoid" : false,
+    address: creds ? Address.fromScAddress(creds.address).toString() : undefined,
+    nonce: creds ? creds.nonce : undefined,
+    signatureExpirationLedger: creds?.signatureExpirationLedger,
+    signed: creds ? creds.signature.type !== "scvVoid" : false,
     invocation,
-    subInvocationCount: root.subInvocations().length,
+    subInvocationCount: root.subInvocations.length,
   };
 }
 
 function scAddressString(val: xdr.ScVal): string | undefined {
-  if (val.switch().name !== "scvAddress") return undefined;
+  if (val.type !== "scvAddress") return undefined;
   return Address.fromScVal(val).toString();
 }
 
 function scI128(val: xdr.ScVal): bigint | undefined {
-  if (val.switch().name !== "scvI128") return undefined;
+  if (val.type !== "scvI128") return undefined;
   const native: unknown = scValToNative(val);
   return typeof native === "bigint" ? native : undefined;
 }
@@ -109,7 +105,7 @@ export function decodeExactTransaction(
 ): DecodedExactTransaction {
   let parsed: Transaction | FeeBumpTransaction;
   try {
-    parsed = TransactionBuilder.fromXDR(transactionXdr, networkPassphrase);
+    parsed = TransactionBuilder.fromXdr(transactionXdr, networkPassphrase);
   } catch (err) {
     throw new MalformedTransactionError(`transaction XDR does not decode: ${(err as Error).message}`);
   }
@@ -130,13 +126,13 @@ export function decodeExactTransaction(
 
   decoded.hostFunction = op.func;
   decoded.auth = (op.auth ?? []).map(decodeAuthEntry);
-  if (op.func.switch().name !== "hostFunctionTypeInvokeContract") return decoded;
+  if (op.func.type !== "hostFunctionTypeInvokeContract") return decoded;
 
-  const invoke = op.func.invokeContract();
-  const args = invoke.args();
+  const invoke = op.func.invokeContract;
+  const args = invoke.args;
   decoded.call = {
-    contract: Address.fromScAddress(invoke.contractAddress()).toString(),
-    functionName: invoke.functionName().toString(),
+    contract: Address.fromScAddress(invoke.contractAddress).toString(),
+    functionName: invoke.functionName.toString(),
     args,
   };
   if (decoded.call.functionName === "transfer" && args.length === 3) {
@@ -151,7 +147,7 @@ export function decodeExactTransaction(
 
 export function scValsEqual(a: xdr.ScVal[], b: xdr.ScVal[]): boolean {
   if (a.length !== b.length) return false;
-  return a.every((v, i) => v.toXDR("base64") === (b[i] as xdr.ScVal).toXDR("base64"));
+  return a.every((v, i) => v.toXdr("base64") === (b[i] as xdr.ScVal).toXdr("base64"));
 }
 
 export const isAccountAddress = (address: string) => StrKey.isValidEd25519PublicKey(address);

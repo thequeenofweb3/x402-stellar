@@ -36,23 +36,21 @@ export function scanTransferEvents(events: xdr.DiagnosticEvent[]): EventScan {
   const transfers: TransferEvent[] = [];
   for (const diagnostic of events) {
     try {
-      const event = diagnostic.event();
-      if (event.type().name !== "contract") continue;
-      const body = event.body().v0();
-      const topics = body.topics();
+      const event = diagnostic.event;
+      if (event.type.name !== "contract") continue;
+      const body = event.body.v0;
+      const topics = body.topics;
       const [t0, t1, t2] = topics;
       if (!t0 || !t1 || !t2) return { ok: false, problem: "not_transfer" };
-      if (t0.switch().name !== "scvSymbol" || t0.sym().toString() !== "transfer") {
+      if (t0.type !== "scvSymbol" || t0.sym.toString() !== "transfer") {
         return { ok: false, problem: "not_transfer" };
       }
-      const contractId = event.contractId();
+      const contractId = event.contractId;
       if (!contractId) return { ok: false, problem: "missing_contract_id" };
-      const amount = transferAmountFromEventData(body.data());
+      const amount = transferAmountFromEventData(body.data);
       if (amount === undefined) return { ok: false, problem: "unparseable" };
       transfers.push({
-        contract: Address.fromScAddress(
-          xdr.ScAddress.scAddressTypeContract(contractId as never),
-        ).toString(),
+        contract: Address.fromScAddress(xdr.ScAddress.scAddressTypeContract(contractId)).toString(),
         from: Address.fromScVal(t1).toString(),
         to: Address.fromScVal(t2).toString(),
         amount,
@@ -83,9 +81,9 @@ export async function findSettlementTransaction(
   server: Pick<rpc.Server, "getEvents">,
   query: { asset: string; from: string; to: string; amount: bigint; startLedger: number },
 ): Promise<LocatedSettlement | undefined> {
-  const transfer = xdr.ScVal.scvSymbol("transfer").toXDR("base64");
-  const from = Address.fromString(query.from).toScVal().toXDR("base64");
-  const to = Address.fromString(query.to).toScVal().toXDR("base64");
+  const transfer = xdr.ScVal.scvSymbol("transfer").toXdr("base64");
+  const from = Address.fromString(query.from).toScVal().toXdr("base64");
+  const to = Address.fromString(query.to).toScVal().toXdr("base64");
   const res = await server.getEvents({
     startLedger: query.startLedger,
     filters: [

@@ -5,5 +5,5 @@
   "type": "module",
   "description": "Demo resource server and paying agent",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@relay-mesh/gateway": "workspace:*", "@stellar/stellar-sdk": "16.4.1", "@x402/core": "2.28.0", "@x402/stellar": "2.28.0", "hono": "^4.9.0", "@hono/node-server": "^1.19.0" }
+  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@relay-mesh/gateway": "workspace:*", "@stellar/stellar-sdk": "17.4.0", "@x402/core": "2.33.0", "@x402/stellar": "2.33.0", "hono": "^4.9.0", "@hono/node-server": "^1.19.0" }
 }

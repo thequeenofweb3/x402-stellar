@@ -5,5 +5,5 @@
   "type": "module",
   "description": "Public, versioned conformance suite for x402-on-Stellar facilitators",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@stellar/stellar-sdk": "16.4.1" }
+  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@stellar/stellar-sdk": "17.4.0" }
 }

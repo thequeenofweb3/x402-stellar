@@ -5,5 +5,5 @@
   "type": "module",
   "description": "Stellar exact-scheme helpers: payload builder, auth-entry decoding and signature checks",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@stellar/stellar-sdk": "16.4.1" }
+  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@stellar/stellar-sdk": "17.4.0" }
 }

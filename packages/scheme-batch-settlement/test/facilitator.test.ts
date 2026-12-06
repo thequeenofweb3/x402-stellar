@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { Keypair, Networks, TransactionBuilder } from '@stellar/stellar-sdk';
 import { channelId, claimMessage, refundMessage, signHex, verifyHex } from '../src/encoding.ts';

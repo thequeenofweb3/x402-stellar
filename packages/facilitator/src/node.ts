@@ -577,8 +577,8 @@ export class FacilitatorNode {
       check.rpcOk = true;
       const balances = new Map<string, bigint>();
       for (const e of res.entries) {
-        const acct = e.val.account();
-        balances.set(encodeKey(acct.accountId().ed25519()), BigInt(acct.balance().toString()));
+        const acct = xdr.expectUnionVariant(e.val, "account").account;
+        balances.set(encodeKey(acct.accountId.ed25519.toBytes()), acct.balance);
       }
       for (const a of this.pool.addresses) {
         const bal = balances.get(a);
@@ -601,4 +601,4 @@ export class FacilitatorNode {
 }
 
 const decodeKey = (address: string) => StrKey.decodeEd25519PublicKey(address);
-const encodeKey = (raw: Buffer) => StrKey.encodeEd25519PublicKey(raw);
+const encodeKey = (raw: Uint8Array) => StrKey.encodeEd25519PublicKey(raw);

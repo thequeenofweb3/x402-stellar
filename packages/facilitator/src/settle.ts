@@ -105,7 +105,7 @@ async function sendAndConfirm(
   tx: Transaction,
   timeoutSeconds: number,
 ): Promise<SubmitResult> {
-  const hash = tx.hash().toString("hex");
+  const hash = Buffer.from(tx.hash()).toString("hex");
   const started = Date.now();
   let sent = await ctx.server.sendTransaction(tx);
   for (let i = 0; sent.status === "TRY_AGAIN_LATER" && i < 5; i++) {
@@ -114,7 +114,7 @@ async function sendAndConfirm(
   }
   const timings: NodeTimings = { sendMs: Date.now() - started };
   if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
-    const detail = sent.errorResult?.result().switch().name ?? sent.status;
+    const detail = sent.errorResult?.result.type ?? sent.status;
     return { status: "failed", hash, reason: Reason.submissionFailed, detail, timings };
   }
   // PENDING or DUPLICATE: the network has it. It can only appear once the

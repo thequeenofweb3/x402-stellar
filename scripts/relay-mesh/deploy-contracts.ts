@@ -89,7 +89,7 @@ async function main(): Promise<void> {
 
   if (!contracts.simpleAccount || force) {
     console.log("deploying the test contract account...");
-    const owner = Keypair.fromPublicKey(keys.contractPayerOwner.public).rawPublicKey().toString("hex");
+    const owner = Buffer.from(Keypair.fromPublicKey(keys.contractPayerOwner.public).rawPublicKey()).toString("hex");
     contracts.simpleAccount = stellar(
       ["contract", "deploy", "--wasm", resolve(WASM_DIR, "relay_mesh_simple_account.wasm"), "--", "--owner", owner],
       keys.deployer.secret,

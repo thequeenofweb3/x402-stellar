@@ -2,7 +2,7 @@
 // XBS-021: the three x402 roles over real localhost HTTP (offline). The chain
 // is a small in-memory model of the channel contract's accounting; the real
 // contract is covered by the Rust tests and the testnet scripts.
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';

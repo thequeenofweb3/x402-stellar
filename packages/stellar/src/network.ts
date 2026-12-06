@@ -111,7 +111,7 @@ export async function readAccountEntry(
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) await sleep(confirmDelayMs);
     const found = (await server.getLedgerEntries(key)).entries[0];
-    if (found) return found.val.account();
+    if (found) return xdr.expectUnionVariant(found.val, "account").account;
   }
   throw new AccountNotFoundError(address);
 }
@@ -127,7 +127,7 @@ export function withRetries(server: rpc.Server, attempts = 5, baseDelayMs = 500)
     get(target, prop, receiver) {
       if (prop === "getAccountEntry") return (address: string) => readAccountEntry(proxy, address, baseDelayMs * 3);
       if (prop === "getAccount") {
-        return async (address: string) => new Account(address, (await readAccountEntry(proxy, address, baseDelayMs * 3)).seqNum().toString());
+        return async (address: string) => new Account(address, (await readAccountEntry(proxy, address, baseDelayMs * 3)).seqNum.toString());
       }
       const value = Reflect.get(target, prop, receiver) as unknown;
       if (typeof value !== "function" || typeof prop !== "string" || !RETRIED_METHODS.has(prop)) return value;

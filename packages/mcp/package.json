@@ -5,5 +5,5 @@
   "type": "module",
   "description": "MCP server exposing x402.pay_via_mesh",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@relay-mesh/gateway": "workspace:*", "@stellar/stellar-sdk": "16.4.1", "@modelcontextprotocol/sdk": "^1.20.0", "zod": "^3.25.76" }
+  "dependencies": { "@relay-mesh/protocol": "workspace:*", "@relay-mesh/stellar": "workspace:*", "@relay-mesh/gateway": "workspace:*", "@stellar/stellar-sdk": "17.4.0", "@modelcontextprotocol/sdk": "^1.20.0", "zod": "^3.25.76" }
 }

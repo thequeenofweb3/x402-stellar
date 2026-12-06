@@ -211,14 +211,14 @@ async function assertSettledOnChain(ctx: Ctx, payload: PaymentPayload, hash: str
   assert(tx.status === "SUCCESS", `transaction ${hash} is ${tx.status} on-chain`);
   // Who sourced and who paid: the transaction source, plus the fee source when
   // the facilitator wrapped it in a fee bump (channel-account setups do).
-  const account = (m: xdr.MuxedAccount) => StrKey.encodeEd25519PublicKey(m.ed25519());
+  const account = (m: xdr.MuxedAccount) => StrKey.encodeEd25519PublicKey(xdr.expectUnionVariant(m, "keyTypeEd25519").ed25519.toBytes());
   const envelope = tx.envelopeXdr;
   const parties: string[] = [];
-  if (envelope.switch().name === "envelopeTypeTxFeeBump") {
-    const bump = envelope.feeBump().tx();
-    parties.push(account(bump.feeSource()), account(bump.innerTx().v1().tx().sourceAccount()));
+  if (envelope.type === "envelopeTypeTxFeeBump") {
+    const bump = envelope.feeBump.tx;
+    parties.push(account(bump.feeSource), account(bump.innerTx.v1.tx.sourceAccount));
   } else {
-    parties.push(account(envelope.v1().tx().sourceAccount()));
+    parties.push(account(xdr.expectUnionVariant(envelope, "envelopeTypeTx").v1.tx.sourceAccount));
   }
   assert(!parties.includes(ctx.opts.payer.publicKey()), "the payer sourced or paid for the settlement transaction; fees are not sponsored");
   const decoded = decodeExactTransaction((payload.payload as { transaction: string }).transaction, ctx.network.passphrase);
@@ -342,7 +342,7 @@ const CASES: Case[] = [
         .addOperation(Operation.bumpSequence({ bumpTo: "1" }))
         .setTimeout(60)
         .build();
-      await expectRejected(ctx, { ...base, payload: { transaction: tx.toXDR() } }, ctx.requirements, [Reason.wrongOperation]);
+      await expectRejected(ctx, { ...base, payload: { transaction: tx.toXdr() } }, ctx.requirements, [Reason.wrongOperation]);
     },
   },
   {
@@ -367,7 +367,7 @@ const CASES: Case[] = [
         )
         .setTimeout(60)
         .build();
-      await expectRejected(ctx, { ...base, payload: { transaction: tx.toXDR() } }, ctx.requirements, [Reason.wrongFunctionName]);
+      await expectRejected(ctx, { ...base, payload: { transaction: tx.toXdr() } }, ctx.requirements, [Reason.wrongFunctionName]);
     },
   },
   {
@@ -435,12 +435,19 @@ const CASES: Case[] = [
         skipFinalSimulation: true,
         mutateBeforeSigning: (entries) =>
           entries.map((e) => {
-            const copy = xdr.SorobanAuthorizationEntry.fromXDR(e.toXDR());
-            const fn = copy.rootInvocation().function().contractFn();
-            const args = fn.args();
+            // XDR values are immutable from stellar-sdk 17: rebuild the entry with the changed argument.
+            const fn = xdr.expectUnionVariant(e.rootInvocation.function, "sorobanAuthorizedFunctionTypeContractFn").contractFn;
+            const args = [...fn.args];
             args[2] = nativeToScVal(1n, { type: "i128" });
-            fn.args(args);
-            return copy;
+            return new xdr.SorobanAuthorizationEntry({
+              credentials: e.credentials,
+              rootInvocation: new xdr.SorobanAuthorizedInvocation({
+                function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+                  new xdr.InvokeContractArgs({ contractAddress: fn.contractAddress, functionName: fn.functionName, args }),
+                ),
+                subInvocations: e.rootInvocation.subInvocations,
+              }),
+            });
           }),
       });
       await expectRejected(ctx, payload, ctx.requirements, [Reason.authInvocationMismatch, Reason.simulationFailed]);
@@ -467,11 +474,13 @@ const CASES: Case[] = [
         skipFinalSimulation: true,
         mutateBeforeSigning: (entries) =>
           entries.map((e) => {
-            const copy = xdr.SorobanAuthorizationEntry.fromXDR(e.toXDR());
-            const root = copy.rootInvocation();
-            const nested = new xdr.SorobanAuthorizedInvocation({ function: root.function(), subInvocations: [] });
-            root.subInvocations([nested]);
-            return copy;
+            // XDR values are immutable from stellar-sdk 17: rebuild the entry with the nested call.
+            const root = e.rootInvocation;
+            const nested = new xdr.SorobanAuthorizedInvocation({ function: root.function, subInvocations: [] });
+            return new xdr.SorobanAuthorizationEntry({
+              credentials: e.credentials,
+              rootInvocation: new xdr.SorobanAuthorizedInvocation({ function: root.function, subInvocations: [nested] }),
+            });
           }),
       });
       await expectRejected(ctx, payload, ctx.requirements, [Reason.hasSubInvocations, Reason.simulationFailed]);

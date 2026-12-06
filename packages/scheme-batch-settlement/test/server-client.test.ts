@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { channelId, claimMessage, i128be, u64be, hex32, verifyHex } from '../src/encoding.ts';
 import { VoucherManager } from '../src/server.ts';

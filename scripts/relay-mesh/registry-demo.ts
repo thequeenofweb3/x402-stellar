@@ -28,7 +28,7 @@ const addr = (a: string) => Address.fromString(a).toScVal();
 const u32 = (n: number) => nativeToScVal(n, { type: "u32" });
 const i128 = (n: bigint) => nativeToScVal(n, { type: "i128" });
 const str = (s: string) => nativeToScVal(s, { type: "string" });
-const bytes32 = (b: Buffer) => xdr.ScVal.scvBytes(b);
+const bytes32 = (b: Uint8Array) => xdr.ScVal.scvBytes(b);
 const xlm = (stroops: bigint) => `${(Number(stroops) / 1e7).toFixed(2)} XLM`;
 /** `#[contracttype]` enums with explicit discriminants are encoded as u32. */
 const REASON = { incorrectVerification: 0, censorshipProven: 1, livenessBreach: 2 };

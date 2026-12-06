@@ -39,7 +39,7 @@ function unsignedEntry(address: string): xdr.SorobanAuthorizationEntry {
 }
 
 const signaturesOf = (entry: xdr.SorobanAuthorizationEntry) =>
-  scValToNative(entry.credentials().address().signature()) as Array<{ public_key: Buffer; signature: Buffer }>;
+  scValToNative(xdr.expectUnionVariant(entry.credentials, "sorobanCredentialsAddress").address.signature) as Array<{ public_key: Uint8Array; signature: Uint8Array }>;
 
 describe("multisig account payer", () => {
   const account = Keypair.random();
@@ -48,7 +48,7 @@ describe("multisig account payer", () => {
   it("produces the same single signature as the SDK for one signer", async () => {
     const mine = await multisigPayer(account.publicKey(), [account]).authorize(unsignedEntry(account.publicKey()), 1_010, PASSPHRASE);
     const reference = await authorizeEntry(unsignedEntry(account.publicKey()), account, 1_010, PASSPHRASE);
-    expect(mine.toXDR("base64")).toBe(reference.toXDR("base64"));
+    expect(mine.toXdr("base64")).toBe(reference.toXdr("base64"));
   });
 
   it("attaches every signature, sorted by public key as the host requires", async () => {
@@ -59,7 +59,7 @@ describe("multisig account payer", () => {
     expect(keys).toEqual([...keys].sort(Buffer.compare));
     const payload = authorizationPreimageHash(entry, PASSPHRASE);
     for (const s of sigs) {
-      const signer = cosigners.find((k) => k.rawPublicKey().equals(Buffer.from(s.public_key)))!;
+      const signer = cosigners.find((k) => Buffer.from(k.rawPublicKey()).equals(Buffer.from(s.public_key)))!;
       expect(signer.verify(payload, Buffer.from(s.signature))).toBe(true);
     }
     expect(decodeAuthEntry(entry).signatureExpirationLedger).toBe(1_010);
@@ -91,7 +91,7 @@ describe("contract account payer", () => {
     const entry = await contractAccountPayer(contract, owner).authorize(unsignedEntry(contract), 1_010, PASSPHRASE);
     const decoded = decodeAuthEntry(entry);
     expect(decoded).toMatchObject({ address: contract, signed: true, signatureExpirationLedger: 1_010 });
-    const signature = entry.credentials().address().signature().bytes();
+    const signature = xdr.expectUnionVariant(xdr.expectUnionVariant(entry.credentials, "sorobanCredentialsAddress").address.signature, "scvBytes").bytes.toBytes();
     expect(signature).toHaveLength(64);
     expect(owner.verify(authorizationPreimageHash(entry, PASSPHRASE), signature)).toBe(true);
   });

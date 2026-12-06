@@ -52,8 +52,11 @@ export interface AccountSigners {
 
 export async function accountSigners(address: string): Promise<AccountSigners> {
   const entry = await readAccountEntry(server, address);
-  const [master, low, medium, high] = [...entry.thresholds()] as [number, number, number, number];
-  const signers = entry.signers().map((s) => ({ key: StrKey.encodeEd25519PublicKey(s.key().ed25519()), weight: s.weight() }));
+  const [master, low, medium, high] = [...entry.thresholds.toBytes()] as [number, number, number, number];
+  const signers = entry.signers.map((s) => ({
+    key: StrKey.encodeEd25519PublicKey(xdr.expectUnionVariant(s.key, "signerKeyTypeEd25519").ed25519.toBytes()),
+    weight: s.weight,
+  }));
   return { thresholds: { master, low, medium, high }, signers: [{ key: address, weight: master }, ...signers] };
 }
 
@@ -84,23 +87,25 @@ export async function ensureMultisig(account: Keypair, cosigners: string[], thre
   const tx = builder.setTimeout(300).build();
   tx.sign(account);
   const sent = await server.sendTransaction(tx);
-  if (sent.status === "ERROR") throw new Error(`multisig setup rejected: ${sent.errorResult?.result().switch().name}`);
+  if (sent.status === "ERROR") throw new Error(`multisig setup rejected: ${sent.errorResult?.result.type}`);
   const got = await confirm(sent.hash, "multisig setup");
   if (got.status !== "SUCCESS") throw new Error(`multisig setup failed on-chain (${sent.hash})`);
   return sent.hash;
 }
 
 const invocation = (p: Pick<Proposal, "contract" | "method" | "args">) =>
-  Operation.invokeContractFunction({ contract: p.contract, function: p.method, args: p.args.map((a) => xdr.ScVal.fromXDR(a, "base64")) });
+  Operation.invokeContractFunction({ contract: p.contract, function: p.method, args: p.args.map((a) => xdr.ScVal.fromXdr(a, "base64")) });
 
 /** Simulates the call and records the authorization entry `account` has to sign. */
 export async function propose(input: { contract: string; method: string; args: xdr.ScVal[]; account: string; validLedgers?: number }): Promise<Proposal> {
-  const base = { contract: input.contract, method: input.method, args: input.args.map((a) => a.toXDR("base64")) };
+  const base = { contract: input.contract, method: input.method, args: input.args.map((a) => a.toXdr("base64")) };
   const tx = new TransactionBuilder(new Account(NULL_ACCOUNT, "0"), { fee: "1000", networkPassphrase: NETWORK.passphrase })
     .addOperation(invocation(base))
     .setTimeout(300)
     .build();
-  const sim = await retry("simulate", () => server.simulateTransaction(tx), 4, 1_500);
+  // Legacy `address` credentials, as under stellar-sdk 16.x (17 defaults to CAP-71 `addressV2`;
+  // the SDK documents the flag as a no-op from protocol 28).
+  const sim = await retry("simulate", () => server.simulateTransaction(tx, undefined, undefined, false), 4, 1_500);
   if (!rpc.Api.isSimulationSuccess(sim)) {
     throw new Error(`${input.method} would fail regardless of signatures: ${describeSimulationError(sim)}`);
   }
@@ -115,7 +120,7 @@ export async function propose(input: { contract: string; method: string; args: x
     network: NETWORK.network,
     ...base,
     account: input.account,
-    entry: prepared.entry.toXDR("base64"),
+    entry: prepared.entry.toXdr("base64"),
     expirationLedger,
     payloadHash: prepared.payload.toString("hex"),
     signatures: [],
@@ -124,14 +129,14 @@ export async function propose(input: { contract: string; method: string; args: x
 
 /** What a signer is being asked to approve, decoded from the entry itself rather than taken on trust. */
 export function describeProposal(p: Proposal): { call: string; payloadHash: string } {
-  const entry = xdr.SorobanAuthorizationEntry.fromXDR(p.entry, "base64");
+  const entry = xdr.SorobanAuthorizationEntry.fromXdr(p.entry, "base64");
   const decoded = decodeAuthEntry(entry);
   if (decoded.address !== p.account) throw new Error("the entry authorizes a different address than the proposal names");
   if (!decoded.invocation || decoded.subInvocationCount > 0) throw new Error("the entry is not a single contract call");
   if (decoded.invocation.contract !== p.contract || decoded.invocation.functionName !== p.method) {
     throw new Error("the entry authorizes a different call than the proposal names");
   }
-  const show = (v: xdr.ScVal) => JSON.stringify(scValToNative(v), (_k, x) => (typeof x === "bigint" ? x.toString() : Buffer.isBuffer(x) ? x.toString("hex") : x));
+  const show = (v: xdr.ScVal) => JSON.stringify(scValToNative(v), (_k, x) => (typeof x === "bigint" ? x.toString() : x instanceof Uint8Array ? Buffer.from(x).toString("hex") : x));
   return {
     call: `${decoded.invocation.contract}.${decoded.invocation.functionName}(${decoded.invocation.args.map(show).join(", ")})`,
     payloadHash: authorizationPreimageHash(entry, NETWORK.passphrase).toString("hex"),
@@ -149,7 +154,7 @@ export function sign(p: Proposal, signer: Keypair): Proposal {
 
 function signedEntry(p: Proposal): xdr.SorobanAuthorizationEntry {
   const signatures: AccountSignature[] = p.signatures.map((s) => ({ publicKey: s.publicKey, signature: Buffer.from(s.signature, "base64") }));
-  return attachAccountSignatures(xdr.SorobanAuthorizationEntry.fromXDR(p.entry, "base64"), signatures);
+  return attachAccountSignatures(xdr.SorobanAuthorizationEntry.fromXdr(p.entry, "base64"), signatures);
 }
 
 function describeSimulationError(sim: rpc.Api.SimulateTransactionResponse): string {
@@ -162,7 +167,7 @@ function describeSimulationError(sim: rpc.Api.SimulateTransactionResponse): stri
 
 function transaction(p: Proposal, source: Account) {
   const call = invocation(p);
-  const func = (xdr.Operation.fromXDR(call.toXDR()).body().invokeHostFunctionOp()).hostFunction();
+  const func = xdr.expectUnionVariant(call.body, "invokeHostFunction").invokeHostFunctionOp.hostFunction;
   return new TransactionBuilder(source, { fee: "1000", networkPassphrase: NETWORK.passphrase })
     .addOperation(Operation.invokeHostFunction({ func, auth: [signedEntry(p)] }))
     .setTimeout(300)
@@ -201,7 +206,7 @@ export async function submit(p: Proposal, feePayer: Keypair, resources?: rpc.Api
   const tx = rpc.assembleTransaction(transaction(p, source), simulation).build();
   tx.sign(feePayer);
   const sent = await server.sendTransaction(tx);
-  if (sent.status === "ERROR") throw new Error(`${p.method} rejected at submission: ${sent.errorResult?.result().switch().name}`);
+  if (sent.status === "ERROR") throw new Error(`${p.method} rejected at submission: ${sent.errorResult?.result.type}`);
   const got = await confirm(sent.hash, p.method);
   if (got.status === "SUCCESS") return { hash: sent.hash, status: "SUCCESS", value: got.returnValue ? scValToNative(got.returnValue) : undefined };
   return { hash: sent.hash, status: "FAILED" };

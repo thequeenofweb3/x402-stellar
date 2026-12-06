@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The app's figures must be exactly what the fixtures say (no invented numbers).
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { xlm, int } from '../src/lib/format.ts';

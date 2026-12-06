@@ -1,6 +1,42 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Address, hash, Keypair, type rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Address, buildAuthorizationEntryPreimage, hash, Keypair, type rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { type DecodedAuthEntry, isAccountAddress } from "./decode.ts";
+
+/**
+ * The address credentials of an entry: the legacy `address` arm or the CAP-71
+ * `addressV2` arm, which carry the same struct. Throws for any other arm.
+ */
+function addressCredentials(entry: xdr.SorobanAuthorizationEntry): xdr.SorobanAddressCredentials {
+  const c = entry.credentials;
+  if (c.type === "sorobanCredentialsAddress") return c.address;
+  if (c.type === "sorobanCredentialsAddressV2") return c.addressV2;
+  throw new Error(`not an address credential: ${c.type}`);
+}
+
+/**
+ * Copy of `entry` with some address-credential fields replaced, keeping its
+ * credential arm. XDR values are immutable from stellar-sdk 17, so a changed
+ * entry is rebuilt rather than edited in place.
+ */
+function withAddressCredentials(
+  entry: xdr.SorobanAuthorizationEntry,
+  patch: { signatureExpirationLedger?: number; signature?: xdr.ScVal },
+): xdr.SorobanAuthorizationEntry {
+  const old = addressCredentials(entry);
+  const creds = new xdr.SorobanAddressCredentials({
+    address: old.address,
+    nonce: old.nonce,
+    signatureExpirationLedger: patch.signatureExpirationLedger ?? old.signatureExpirationLedger,
+    signature: patch.signature ?? old.signature,
+  });
+  return new xdr.SorobanAuthorizationEntry({
+    credentials:
+      entry.credentials.type === "sorobanCredentialsAddressV2"
+        ? xdr.SorobanCredentials.sorobanCredentialsAddressV2(creds)
+        : xdr.SorobanCredentials.sorobanCredentialsAddress(creds),
+    rootInvocation: entry.rootInvocation,
+  });
+}
 
 export type SignatureCheck =
   /** Ed25519 signature by the address's own key verified locally. */
@@ -11,9 +47,11 @@ export type SignatureCheck =
   | "unchecked";
 
 /**
- * The 32-byte payload a payer signs for a legacy address credential:
- * SHA-256 of HashIDPreimage::SorobanAuthorization { network_id, nonce,
- * signature_expiration_ledger, invocation }.
+ * The 32-byte payload a payer signs for an address credential. For a legacy
+ * credential it is SHA-256 of HashIDPreimage::SorobanAuthorization
+ * { network_id, nonce, signature_expiration_ledger, invocation }; for a CAP-71
+ * `addressV2` credential the address is bound in as well. The SDK's
+ * `buildAuthorizationEntryPreimage` picks the preimage from the entry's arm.
  *
  * Nothing about the enclosing transaction (source account, sequence number,
  * fee, memo, time bounds) is in the preimage. That is why any facilitator can
@@ -24,16 +62,9 @@ export function authorizationPreimageHash(
   entry: xdr.SorobanAuthorizationEntry,
   networkPassphrase: string,
 ): Buffer {
-  const creds = entry.credentials().address();
-  const preimage = xdr.HashIdPreimage.envelopeTypeSorobanAuthorization(
-    new xdr.HashIdPreimageSorobanAuthorization({
-      networkId: hash(Buffer.from(networkPassphrase)),
-      nonce: creds.nonce(),
-      signatureExpirationLedger: creds.signatureExpirationLedger(),
-      invocation: entry.rootInvocation(),
-    }),
-  );
-  return hash(preimage.toXDR());
+  const creds = addressCredentials(entry);
+  const preimage = buildAuthorizationEntryPreimage(entry, creds.signatureExpirationLedger, networkPassphrase);
+  return Buffer.from(hash(preimage.toXdr()));
 }
 
 /**
@@ -53,7 +84,7 @@ export function checkPayerSignature(
   if (!isAccountAddress(entry.address)) return "unchecked";
   let signatures: unknown;
   try {
-    signatures = scValToNative(entry.raw.credentials().address().signature());
+    signatures = scValToNative(addressCredentials(entry.raw).signature);
   } catch {
     return "unchecked";
   }
@@ -62,7 +93,7 @@ export function checkPayerSignature(
     const pk = (s as { public_key?: unknown })?.public_key;
     return (
       (pk instanceof Uint8Array || Buffer.isBuffer(pk)) &&
-      Keypair.fromPublicKey(entry.address as string).rawPublicKey().equals(Buffer.from(pk))
+      Buffer.from(Keypair.fromPublicKey(entry.address as string).rawPublicKey()).equals(Buffer.from(pk))
     );
   }) as { signature?: unknown } | undefined;
   // Signed by other keys only (account with additional signers): leave to simulation.
@@ -86,7 +117,7 @@ export function nonceLedgerKey(address: string, nonce: bigint): xdr.LedgerKey {
       key: xdr.ScVal.scvLedgerKeyNonce(
         new xdr.ScNonceKey({ nonce: xdr.Int64.fromString(nonce.toString()) }),
       ),
-      durability: xdr.ContractDataDurability.temporary(),
+      durability: xdr.ContractDataDurability.temporary,
     }),
   );
 }
@@ -132,8 +163,7 @@ export function prepareAuthEntry(
   expirationLedger: number,
   networkPassphrase: string,
 ): { entry: xdr.SorobanAuthorizationEntry; payload: Buffer } {
-  const copy = xdr.SorobanAuthorizationEntry.fromXDR(entry.toXDR());
-  copy.credentials().address().signatureExpirationLedger(expirationLedger);
+  const copy = withAddressCredentials(entry, { signatureExpirationLedger: expirationLedger });
   return { entry: copy, payload: authorizationPreimageHash(copy, networkPassphrase) };
 }
 
@@ -145,7 +175,7 @@ export interface AccountSignature {
 
 export const signAuthPayload = (payload: Buffer, signer: Keypair): AccountSignature => ({
   publicKey: signer.publicKey(),
-  signature: signer.sign(payload),
+  signature: Buffer.from(signer.sign(payload)),
 });
 
 /**
@@ -163,20 +193,15 @@ export function attachAccountSignatures(
   const sorted = [...unique.values()].sort((a, b) =>
     Buffer.compare(Keypair.fromPublicKey(a.publicKey).rawPublicKey(), Keypair.fromPublicKey(b.publicKey).rawPublicKey()),
   );
-  const field = (key: string, value: Buffer) =>
+  const field = (key: string, value: Uint8Array) =>
     new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(key), val: xdr.ScVal.scvBytes(value) });
-  const copy = xdr.SorobanAuthorizationEntry.fromXDR(entry.toXDR());
-  copy
-    .credentials()
-    .address()
-    .signature(
-      xdr.ScVal.scvVec(
-        sorted.map((s) =>
-          xdr.ScVal.scvMap([field("public_key", Keypair.fromPublicKey(s.publicKey).rawPublicKey()), field("signature", s.signature)]),
-        ),
+  return withAddressCredentials(entry, {
+    signature: xdr.ScVal.scvVec(
+      sorted.map((s) =>
+        xdr.ScVal.scvMap([field("public_key", Keypair.fromPublicKey(s.publicKey).rawPublicKey()), field("signature", s.signature)]),
       ),
-    );
-  return copy;
+    ),
+  });
 }
 
 /** A classic account that authorizes with several of its signers (multisig). */
@@ -201,8 +226,7 @@ export function contractAccountPayer(contractId: string, owner: Keypair): PayerS
     address: contractId,
     authorize(entry, expirationLedger, networkPassphrase) {
       const prepared = prepareAuthEntry(entry, expirationLedger, networkPassphrase);
-      prepared.entry.credentials().address().signature(xdr.ScVal.scvBytes(owner.sign(prepared.payload)));
-      return prepared.entry;
+      return withAddressCredentials(prepared.entry, { signature: xdr.ScVal.scvBytes(owner.sign(prepared.payload)) });
     },
   };
 }

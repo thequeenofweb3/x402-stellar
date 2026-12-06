@@ -136,8 +136,8 @@ describe("mesh API", () => {
     });
     const post = (signature: string) =>
       call("/v1/telemetry/requests", { method: "POST", body, headers: { "x-relay-signature": signature } });
-    expect((await post(Keypair.random().sign(Buffer.from(body)).toString("base64"))).status).toBe(401);
-    expect((await post(nodeKey.sign(Buffer.from(body)).toString("base64"))).body).toEqual({ stored: 1 });
+    expect((await post(Buffer.from(Keypair.random().sign(Buffer.from(body))).toString("base64"))).status).toBe(401);
+    expect((await post(Buffer.from(nodeKey.sign(Buffer.from(body))).toString("base64"))).body).toEqual({ stored: 1 });
     const row = (await db.query<{ node_id: string; failed_over_from_node_id: string }>(`SELECT * FROM request_log WHERE id = 't1'`)).rows[0];
     // Attributed to the signer, and the failed-over-from URL is resolved to a node id.
     expect(row).toMatchObject({ node_id: "up", failed_over_from_node_id: "dead" });

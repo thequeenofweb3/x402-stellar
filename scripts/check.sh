@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # Runs every check in the repo (ENGINEERING.md section 4, step 7).
-# Each part runs its own original checks until M5 unifies them, and says
-# "skipped" while it has not moved in. Any scan or tool error fails the run.
+# Each part registers its own checks (check:<part>); since M5 they share one
+# TypeScript and one test runner (vitest). A part that has not moved in says
+# "skipped". Any scan or tool error fails the run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,8 +26,8 @@ hits=$(grep -rIlE "${excl[@]}" --exclude-dir=.cache '(^|[^A-Z2-7])S[A-Z2-7]{55}(
 [ "$rc" -le 1 ] || { echo "seed scan failed (grep exit $rc)"; exit 1; }
 [ -z "$hits" ] || { echo "possible Stellar secret seed in:"; echo "$hits"; exit 1; }
 
-echo "== Stellar SDK versions (XST-002 review F6)"
-# relay-mesh is pinned to 16.4.1 until M5; batch-settlement and web need 17.4.0.
+echo "== Stellar SDK versions (XST-002 review F6, XST-005)"
+# One @stellar/stellar-sdk for the whole workspace since M5 (XST-005).
 # Each line: <folder whose node_modules is checked> <expected version>.
 while read -r dir want; do
   [ -d "$dir" ] || continue
@@ -34,12 +35,26 @@ while read -r dir want; do
   [ "$got" = "$want" ] || { echo "$dir resolves @stellar/stellar-sdk $got, expected $want"; exit 1; }
   echo "   $dir: $got"
 done <<'PAIRS'
-. 16.4.1
-packages/stellar 16.4.1
-packages/facilitator 16.4.1
+. 17.4.0
+packages/stellar 17.4.0
+packages/facilitator 17.4.0
+packages/conformance 17.4.0
+packages/mesh 17.4.0
+packages/mcp 17.4.0
+packages/demo 17.4.0
 packages/scheme-batch-settlement 17.4.0
 web 17.4.0
 PAIRS
+# Nothing else in the install (for example @x402/stellar) may pull in a second SDK or TypeScript.
+if [ -d node_modules/.pnpm ]; then
+  for pkg in '@stellar+stellar-sdk' 'typescript'; do
+    # Store folders are <name>@<version>[_<peer suffix>]; keep only <version>.
+    versions=$(find node_modules/.pnpm -mindepth 1 -maxdepth 1 -name "$pkg@*" -printf '%f\n' \
+      | while read -r d; do v=${d#"$pkg@"}; echo "${v%%_*}"; done | sort -u)
+    [ "$(printf '%s\n' "$versions" | grep -c .)" = 1 ] || { echo "more than one $pkg installed: $(echo $versions)"; exit 1; }
+    echo "   $pkg: $versions (one version)"
+  done
+fi
 
 echo "== TypeScript"
 ran_ts=0

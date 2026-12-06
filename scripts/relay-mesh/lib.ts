@@ -113,7 +113,7 @@ export async function friendbot(address: string): Promise<void> {
 /** Native XLM balance of an account, in stroops, read through RPC. */
 export async function xlmBalance(address: string): Promise<bigint> {
   const entry = await retry("balance", () => server.getAccountEntry(address), 12, 2_500);
-  return BigInt(entry.balance().toString());
+  return entry.balance;
 }
 
 export interface InvokeResult {
@@ -136,7 +136,7 @@ export async function invoke(contract: string, method: string, args: xdr.ScVal[]
   const prepared = rpc.assembleTransaction(tx, sim).build();
   prepared.sign(signer);
   const sent = await server.sendTransaction(prepared);
-  if (sent.status === "ERROR") throw new Error(`${method} rejected: ${sent.errorResult?.result().switch().name}`);
+  if (sent.status === "ERROR") throw new Error(`${method} rejected: ${sent.errorResult?.result.type}`);
   for (let i = 0; i < 90; i++) {
     await sleep(1_000);
     const got = await server.getTransaction(sent.hash).catch(() => undefined);

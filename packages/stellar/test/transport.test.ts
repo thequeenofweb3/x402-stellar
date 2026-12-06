@@ -34,7 +34,7 @@ function accountEntry(seq: string): xdr.LedgerEntryData {
       homeDomain: "",
       thresholds: Buffer.from([1, 0, 0, 0]),
       signers: [],
-      ext: new xdr.AccountEntryExt(0),
+      ext: xdr.AccountEntryExt.v0(),
     }),
   );
 }
@@ -77,7 +77,7 @@ describe("account lookups", () => {
   it("does not believe a single empty answer from a lagging node", async () => {
     const fake = scripted(["empty", "found"]);
     const entry = await readAccountEntry(fake.server, address, 1);
-    expect(entry.seqNum().toString()).toBe("42");
+    expect(entry.seqNum.toString()).toBe("42");
   });
 
   it("reports a missing account once the empty answer is confirmed", async () => {

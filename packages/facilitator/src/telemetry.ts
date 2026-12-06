@@ -40,7 +40,7 @@ export class TelemetryPusher {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-relay-signature": this.identity.sign(Buffer.from(body)).toString("base64"),
+          "x-relay-signature": Buffer.from(this.identity.sign(Buffer.from(body))).toString("base64"),
         },
         body,
         signal: AbortSignal.timeout(3_000),

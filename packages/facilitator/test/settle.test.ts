@@ -50,7 +50,12 @@ function fakeNetwork(startSequence: bigint) {
       const offered = BigInt(tx.sequence);
       seen.push(offered);
       if (offered !== sequence + 1n) {
-        return { status: "ERROR", errorResult: { result: () => ({ switch: () => ({ name: "txBadSeq" }) }) } };
+        const errorResult = new xdr.TransactionResult({
+          feeCharged: 0n,
+          result: xdr.TransactionResultResult.txBadSeq(),
+          ext: xdr.TransactionResultExt.v0(),
+        });
+        return { status: "ERROR", errorResult };
       }
       sequence = offered;
       return { status: "PENDING" };

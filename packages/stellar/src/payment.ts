@@ -109,7 +109,10 @@ export async function buildExactPayment(opts: BuildExactPaymentOptions): Promise
   );
 
   // Recording-mode simulation tells us which authorization entries the call needs.
-  const recorded = await server.simulateTransaction(unsigned);
+  // stellar-sdk 17 asks for CAP-71 `addressV2` credentials by default; this
+  // client keeps the legacy `address` credentials it sent under 16.x. The flag
+  // is transitional: the SDK documents it as a no-op from protocol 28.
+  const recorded = await server.simulateTransaction(unsigned, undefined, undefined, false);
   if (!rpc.Api.isSimulationSuccess(recorded)) {
     const detail = rpc.Api.isSimulationError(recorded) ? recorded.error : "restore required";
     throw new Error(`payment simulation failed: ${detail}`);
@@ -132,7 +135,7 @@ export async function buildExactPayment(opts: BuildExactPaymentOptions): Promise
   if (!firstOp || firstOp.type !== "invokeHostFunction") throw new Error("unreachable: not an invoke op");
   const signedTx = build(Operation.invokeHostFunction({ func: firstOp.func, auth: entries }));
 
-  let finalXdr = signedTx.toXDR();
+  let finalXdr = signedTx.toXdr();
   if (!o.skipFinalSimulation) {
     // Enforcing-mode simulation: proves the signature is accepted before we hand it over.
     const enforced = await server.simulateTransaction(signedTx);
@@ -140,7 +143,7 @@ export async function buildExactPayment(opts: BuildExactPaymentOptions): Promise
       const detail = rpc.Api.isSimulationError(enforced) ? enforced.error : "restore required";
       throw new Error(`signed payment does not simulate: ${detail}`);
     }
-    finalXdr = rpc.assembleTransaction(signedTx, enforced).build().toXDR();
+    finalXdr = rpc.assembleTransaction(signedTx, enforced).build().toXdr();
   }
 
   return {

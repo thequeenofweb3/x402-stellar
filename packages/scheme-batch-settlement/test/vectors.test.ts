@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Cross-language check: the TS encoder reproduces bytes the Rust contract
 // produced (fixtures/batch-settlement/vectors/encoding.json, written by the contract tests).
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Address, Keypair, StrKey, xdr } from '@stellar/stellar-sdk';

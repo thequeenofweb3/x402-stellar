@@ -25,11 +25,10 @@ function transferEvent(o: { from?: string; to?: string; amount?: bigint; contrac
   return new xdr.DiagnosticEvent({
     inSuccessfulContractCall: true,
     event: new xdr.ContractEvent({
-      ext: new xdr.ExtensionPoint(0),
-      contractId: Address.fromString(o.contract ?? TOKEN).toBuffer() as never,
-      type: xdr.ContractEventType.contract(),
-      body: new xdr.ContractEventBody(
-        0,
+      ext: xdr.ExtensionPoint.v0(),
+      contractId: new xdr.ContractId(Address.fromString(o.contract ?? TOKEN).toBuffer()),
+      type: xdr.ContractEventType.contract,
+      body: xdr.ContractEventBody.v0(
         new xdr.ContractEventV0({
           topics: [
             xdr.ScVal.scvSymbol(o.symbol ?? "transfer"),

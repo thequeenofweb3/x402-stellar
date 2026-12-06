@@ -69,10 +69,10 @@ describe("checkPayerSignature", () => {
 
 describe("helpers", () => {
   it("derives the nonce ledger key from address and nonce", () => {
-    const a = nonceLedgerKey(payer.publicKey(), 1n).toXDR("base64");
-    expect(nonceLedgerKey(payer.publicKey(), 1n).toXDR("base64")).toBe(a);
-    expect(nonceLedgerKey(payer.publicKey(), 2n).toXDR("base64")).not.toBe(a);
-    expect(nonceLedgerKey(Keypair.random().publicKey(), 1n).toXDR("base64")).not.toBe(a);
+    const a = nonceLedgerKey(payer.publicKey(), 1n).toXdr("base64");
+    expect(nonceLedgerKey(payer.publicKey(), 1n).toXdr("base64")).toBe(a);
+    expect(nonceLedgerKey(payer.publicKey(), 2n).toXdr("base64")).not.toBe(a);
+    expect(nonceLedgerKey(Keypair.random().publicKey(), 1n).toXdr("base64")).not.toBe(a);
   });
 
   it("converts a timeout to ledgers as the spec says", () => {

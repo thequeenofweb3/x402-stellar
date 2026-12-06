@@ -75,5 +75,5 @@ export async function fixtureTransaction(o: FixtureOptions): Promise<string> {
     .addOperation(Operation.invokeHostFunction({ func, auth: [entry] }))
     .setTimeout(60)
     .build()
-    .toXDR();
+    .toXdr();
 }
