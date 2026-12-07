@@ -110,3 +110,18 @@ Exit codes and start times: `work/XST-007/logs/007a-green-exits.txt`. The id com
 
 ## Sign-off (007a)
 Signed off by the user, 2026-12-07 (in chat: "keep going until 007a is done"). Committed on main; tree outside `work/XST-007/` re-hashed before the commit: `4f842b4d83cfef4e663189222a76711eeb21fccbcc69f764f5862511b34bfaec`, same as the green run; after that only the XST-007 status line in `TASKS.md` changed.
+
+## User decisions applied after 007a (2026-12-07)
+Changes: `fast-uri` forced to 3.1.9 (pnpm override, lockfile); OpenZeppelin conformance results removed from `docs/relay-mesh/README.md`, `docs/relay-mesh/trust-model-memo.md` and `docs/relay-mesh/evidence/oz-conformance.log` (kept in `.cache/scoreboard/private/`), their three claims allow-list entries removed, `MIGRATION.md` note; the batch-settlement draft (and its synced site copy) cites the spike script and fixture at their current paths; decisions recorded in CONTRACT.md (14-16) and TASKS.md.
+
+| # | Command (set -o pipefail) | Exit | Start (UTC) | End (UTC) | Log |
+|---|---|---|---|---|---|
+| 1 | `bash scripts/check.sh` | 0 | 2026-12-07T17:54:49Z | 2026-12-07T17:58:33Z | `work/XST-007/logs/decisions-check.log` |
+| 2 | `sha256sum --quiet -c work/XST-007/tests.lock` | 0 | after run 1 | | |
+
+Run 1 started after the last edit to any file it checks. Results: TypeScript 393 passed (14 files), batch-settlement 35, web 3; Rust 4 + 18 + 2 + 19 passed; check-claims 88 files clean with 0 allowed hits; check-links 40 links in 84 files resolve; spec snapshot unchanged. Tree hash outside `work/XST-007/` (method as above): `0e5c51aa88cae5b21fbb795abeb5bcb362d01d38141dc185b62c76ecb2e5049e`.
+
+Not run: testnet scripts and `board:check` (unchanged code paths); no conformance run (ruling 13).
+
+## Commit ids after the author rewrite (user, 2026-12-07)
+The user rewrote all 8 local commits to author thequeenofweb3 (`git filter-branch`, contents unchanged: `git diff backup/pre-author-rewrite main` is empty). Ids above refer to the old history: `ecc74e9` (XST-006) is now `b3399aa`; `3997661` (007a) is now `cb02e4b`. The old history stays on branch `backup/pre-author-rewrite` until the user deletes it.

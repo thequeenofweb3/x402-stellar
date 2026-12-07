@@ -84,7 +84,7 @@ Channel state is one persistent contract-data entry. Every write extends its TTL
 
 ## Why vouchers are not auth entries
 
-An address-credential `SorobanAuthorizationEntry` carries `signatureExpirationLedger`. The host rejects the entry if that value is greater than `ledgerSeq + max_entry_ttl − 1`, with `Error(Auth, InvalidInput)` and the diagnostic `"signature expiration is too late"`. Measured on `stellar:testnet`, protocol 30, 2026-11-04 (script `scripts/spike.ts`, fixture `fixtures/testnet/spike-auth-expiry.json`):
+An address-credential `SorobanAuthorizationEntry` carries `signatureExpirationLedger`. The host rejects the entry if that value is greater than `ledgerSeq + max_entry_ttl − 1`, with `Error(Auth, InvalidInput)` and the diagnostic `"signature expiration is too late"`. Measured on `stellar:testnet`, protocol 30, 2026-11-04 (script `packages/scheme-batch-settlement/scripts/spike.ts`, fixture `fixtures/batch-settlement/testnet/spike-auth-expiry.json`, both in this repository):
 
 | Check | Result |
 |---|---|

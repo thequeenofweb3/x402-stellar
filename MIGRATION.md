@@ -44,7 +44,7 @@ The part names are `relay-mesh` and `batch-settlement`. Shared by the project: `
 | `relay-mesh/.env.example` | `.env.example` (root) | done (M2, XST-002) |
 | `relay-mesh/README.md` | `docs/relay-mesh/README.md` | done (M2, XST-002) |
 | `relay-mesh/docs/{conformance,membership,trust-model-memo}.md` | `docs/relay-mesh/` | done (M2, XST-002) |
-| `relay-mesh/docs/evidence/` (e2e.log, oz-conformance.log, registry-demo.log, 6 PNGs) | `docs/relay-mesh/evidence/` (byte-identical) | done (M2, XST-002) |
+| `relay-mesh/docs/evidence/` (e2e.log, oz-conformance.log, registry-demo.log, 6 PNGs) | `docs/relay-mesh/evidence/` (byte-identical); `oz-conformance.log` later moved out of the repo (XST-007, user decision 2026-12-07: results about other teams stay private) | done (M2, XST-002) |
 | `relay-mesh/.relaymesh/contracts.json` (ids only) | `config/testnet/relay-mesh.json`; `scripts/relay-mesh/lib.ts` `CONTRACTS_FILE` changed to read it | done (M2, XST-002) |
 | `relay-mesh/pnpm-lock.yaml` | copied unchanged to the root and installed with `pnpm install --frozen-lockfile` (approved by the user 2026-11-28); M3 extends it | done (M2, XST-002) |
 | `relay-mesh/.gitignore` | merged into the root `.gitignore` (`contracts/**/test_snapshots/` stays ignored, as relay-mesh had it) | done (M2, XST-002) |

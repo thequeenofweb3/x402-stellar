@@ -132,9 +132,9 @@ SR rules (007e, each record's sabotage mock is its test):
 1. Spec pin: `90e3913076b8c5a4681ca80f3658ea0c13af1bee` (x402-foundation/x402 main, 2026-12-01, "chore: version typescript packages (#4555)", the commit that sets `@x402/stellar` to 2.33.0; it includes #4462, the 2026-11-27 Stellar exact example fix).
 2. Snapshot: yes. The Lead fetches `specs/x402-specification-v2.md` and `specs/schemes/exact/scheme_exact_stellar.md` at the pin, read-only, into `docs/scoreboard/spec-snapshot/` with the source and commit noted (upstream Apache-2.0).
 3. Dependencies: install `yaml@2.9.1` and `ajv@8.20.0` as direct dependencies of `@relay-mesh/conformance`.
-4. User-Agent text and links: not yet answered; needed before 007c.
+4. User-Agent text and links (answered later, 2026-12-07): the repository is `thequeenofweb3/x402-stellar` (public). User-Agent: `x402-stellar-conformance/<suite version> (+https://github.com/thequeenofweb3/x402-stellar/blob/main/docs/scoreboard/SPEC.md; optout: https://github.com/thequeenofweb3/x402-stellar/issues/new?template=scoreboard-opt-out.md)`. Opt-out: a GitHub issue template `.github/ISSUE_TEMPLATE/scoreboard-opt-out.md` (added in 007c), plus the private reporting route in `SECURITY.md` for anyone who will not post publicly.
 5. Control node: a local reference node started by the runner on loopback with throwaway testnet keys.
-6-10. The proposed answers stand (contract approval).
+6-10. The proposed answers stand (contract approval). Answer 9 confirmed again by the user, 2026-12-07: amounts 1000-1999 stroops, randomised per run.
 11. (Raised by the 007a records.) A field marked "Required" in a spec table counts as MUST: a missing field is FAIL.
 12. (Raised by the 007a records.) "Accepts a valid payment" and "settles a valid payment" count in the core score, sourced from the purpose of /verify and /settle rather than a MUST sentence.
 
@@ -148,3 +148,8 @@ SR rules (007e, each record's sabotage mock is its test):
 
 ## Rulings during 007a review (user, 2026-12-07)
 13. The verdict code is brought in line with the records in 007b, not 007a (spec re-review F7). Until 007b lands, no conformance run is recorded, logged as evidence or shown anywhere. 007b acceptance gains: every case's verdict follows exactly its record's `expected` items (no check the record calls a note, no record item left unchecked), tested per record.
+
+## Decisions after 007a (user, 2026-12-07)
+14. `/verify` stays read-only, as spec 7.1 says ("MUST NOT commit payment state or write onchain state", `x402-specification-v2.md:309`). The P4 reservation moves to the start of `/settle`; the user rewords P4 in the rules file by hand (hook-protected). Applies from M10.
+15. The legacy relay-mesh conformance results about OpenZeppelin's hosted facilitator are removed from tracked files and kept in `.cache/scoreboard/private/` (S10). Drill 5 (OpenZeppelin as the outside fallback, its tx hash) stays: it reports our gateway's failover, not a verdict on them.
+16. `fast-uri` is forced to 3.1.9 by a pnpm override (four advisories against 3.1.8, reached through `ajv`).
