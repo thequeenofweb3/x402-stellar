@@ -8,7 +8,7 @@
 
 - x402 lets an HTTP API answer `402 Payment Required` and be paid per request, which suits AI agents and other machine clients. In its basic `exact` scheme every paid request is settled on chain [P: x402 `specs/schemes/exact/scheme_exact_stellar.md`, read 2026-11-04].
 - Upstream x402 defines a `batch-settlement` scheme for high-frequency clients (escrow once, pay each request with a signed cumulative voucher, settle many later) and has bindings for EVM and SVM. It has no Stellar binding: `specs/schemes/batch-settlement/` holds `_evm`, `_svm` and `_cloudflare` only, and no Stellar batch-settlement PR exists [P: GitHub search and repo tree, re-checked 2026-11-06]. `@x402/stellar` 2.29.0 exports `exact` only [P: npm view, 2026-11-04].
-- Issue x402-foundation/x402#3341 asks for one and argues that Soroban auth entries cannot carry long-lived vouchers. We reproduced that limit on testnet: an auth entry cannot be signed to expire more than 3,110,399 ledgers ahead [M: `fixtures/testnet/spike-auth-expiry.json`, 2026-11-04, protocol 30].
+- Issue x402-foundation/x402#3341 asks for one and argues that Soroban auth entries cannot carry long-lived vouchers. We reproduced that limit on testnet: an auth entry cannot be signed to expire more than 3,110,399 ledgers ahead [M: `fixtures/batch-settlement/testnet/spike-auth-expiry.json`, 2026-11-04, protocol 30].
 
 ## What it does
 
@@ -26,10 +26,10 @@ x402 maintainers and the Stellar ecosystem (a binding to review and adopt), faci
 
 | What | Figure | Source |
 |---|---|---|
-| Paid requests settled by one claim transaction | 7 requests over 2 channels; the claim paid 0.535 XLM against 0.61 XLM signed (dynamic pricing) | [M] `fixtures/testnet/e2e-run.json`, 2026-11-04 |
+| Paid requests settled by one claim transaction | 7 requests over 2 channels; the claim paid 0.535 XLM against 0.61 XLM signed (dynamic pricing) | [M] `fixtures/batch-settlement/testnet/e2e-run.json`, 2026-11-04 |
 | Replay of the same claim | paid 0 | [M] same |
 | Full lifecycle | deposit, vouchers, batch claim, cooperative refund (2.83 XLM), timed withdrawal (early finalize refused, claim inside the delay) | [M] same |
-| HTTP session: paid API, facilitator, two agents | 7 paid HTTP requests (4 by voucher alone), 0.285 XLM charged, 2 claim batches, 1 refund of 4.805 XLM; everything charged was claimed on chain | [M] `fixtures/testnet/demo-session.json`, 2026-11-08 |
+| HTTP session: paid API, facilitator, two agents | 7 paid HTTP requests (4 by voucher alone), 0.285 XLM charged, 2 claim batches, 1 refund of 4.805 XLM; everything charged was claimed on chain | [M] `fixtures/batch-settlement/testnet/demo-session.json`, 2026-11-08 |
 | Cost per extra channel in a claim | about 1.21M CPU instructions and 716 write bytes | [M] linear fit over 1 to 6 simulated rows |
 | Channels per claim transaction | about 183, bound by write bytes | [E] extrapolated from the fit and testnet limits at protocol 30; transaction size, footprint and read-entry limits not modelled; mainnet settings not read (XBS-009); not submitted at that size. Not a general figure |
 | Opening a channel (fee paid by the facilitator) | 0.208 XLM; 30.35 XLM for the first deposit into a fresh contract (TTL rent, fix tracked) | [M] e2e fixture |

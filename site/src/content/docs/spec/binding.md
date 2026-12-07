@@ -21,7 +21,7 @@ Source: `drafts/batch-settlement/scheme_batch_settlement_stellar.md` in the proj
 
 ## Supported Networks
 
-CAIP-2, as in [`scheme_exact_stellar.md`](../exact/scheme_exact_stellar.md): `stellar:pubnet`, `stellar:testnet`.
+CAIP-2, as in [`scheme_exact_stellar.md`](https://github.com/x402-foundation/x402/blob/58e667ff091cfb9138c24a06c8f1ddd5546fc438/specs/schemes/exact/scheme_exact_stellar.md): `stellar:pubnet`, `stellar:testnet`.
 
 ## Summary
 

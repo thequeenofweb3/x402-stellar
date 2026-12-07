@@ -5,13 +5,13 @@ One ticket per milestone to start; the Lead splits any ticket over about 100 cha
 
 | Id | Milestone | Tier | Depends on | Status |
 |---|---|---|---|---|
-| XST-001 | M1 Backup and monorepo scaffold | B | none | IN-PROGRESS (2026-11-28; reviewed and verified, awaiting user sign-off) |
-| XST-002 | M2 relay-mesh moves in | B | XST-001 | IN-PROGRESS (2026-11-28; reviewed and verified, awaiting user sign-off) |
-| XST-003 | M3 x402-batch-settlement moves in | B | XST-001 | IN-PROGRESS (2026-11-28; reviewed and verified, awaiting user sign-off) |
-| XST-004 | M4 #3341 reply ready to send | C | XST-003 | TODO |
-| XST-005 | M5 One toolchain | B | XST-002, XST-003 | TODO |
-| XST-006 | M6 CI, one docs set, naming, freezes | B | XST-005 | TODO |
-| XST-007 | M7 Conformance against any facilitator | A | XST-006 | TODO |
+| XST-001 | M1 Backup and monorepo scaffold | B | none | DONE(2026-12-05, backup and monorepo scaffold; protected-file edits accepted) |
+| XST-002 | M2 relay-mesh moves in | B | XST-001 | DONE(2026-12-05, relay-mesh moved in; testnet scripts not run) |
+| XST-003 | M3 x402-batch-settlement moves in | B | XST-001 | DONE(2026-12-05, x402-batch-settlement moved in; testnet scripts not run) |
+| XST-004 | M4 #3341 reply ready to send | C | XST-003 | DONE(2026-12-06, #3341 reply ready for the user to send; not posted) |
+| XST-005 | M5 One toolchain | B | XST-002, XST-003 | DONE(2026-12-06, one toolchain; live testnet run stops at batching, accepted by the user) |
+| XST-006 | M6 CI, one docs set, naming, freezes | B | XST-005 | DONE(2026-12-07, CI workflow, one docs set, glossary, claims and link checks, freezes, SECURITY.md; workflow not yet run on GitHub) |
+| XST-007 | M7 Conformance against any facilitator | A | XST-006 | IN-PROGRESS (2026-12-07; contract drafted, waiting for user approval) |
 | XST-008 | M8 Scoreboard with history | A | XST-007 | TODO |
 | XST-009 | M9 Stellar mainnet x402 index (read-only) | B | XST-007 | TODO |
 | XST-010 | M10 Gateway routes across outside operators | A | XST-008 | TODO |

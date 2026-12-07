@@ -5,10 +5,10 @@
 | Gate | How this project stays inside it |
 |---|---|
 | G-NOVELTY | No "first"/"novel" claim anywhere. `PRIOR-ART.md` lists one-way-channel, Renn, the marcelosalloum PoC, Aetheris and Tallybook |
-| G-OUTREACH | The #3341 comment, the binding spec and the PR text sit in `drafts/`. Nothing posted, no PR opened |
-| G-VALUE | Testnet only. `src/rpc.ts` refuses non-testnet passphrases. No mainnet deployment. The contract is unaudited |
+| G-OUTREACH | The #3341 comment, the binding spec and the PR text sit in `drafts/batch-settlement/`. Nothing posted, no PR opened |
+| G-VALUE | Testnet only. `packages/scheme-batch-settlement/src/rpc.ts` refuses non-testnet passphrases. No mainnet deployment. The contract is unaudited |
 | G-CRYPTO | No hand-written crypto: ed25519 is the Soroban host function in the contract, and `@stellar/stellar-sdk` (tweetnacl) off chain. `ed25519-dalek` is used in Rust tests only. The contract and package are labelled DEMO-ONLY. Cross-language vectors exist, but they come from our own two implementations, not an independent third one |
-| G-SECRETS | Keys are generated at runtime into `.cache/*.json` (mode 600, gitignored). Fixtures hold public keys and transaction hashes only. `scripts/lint.ts` rejects anything shaped like a secret seed |
+| G-SECRETS | Keys are generated at runtime into `.cache/*.json` (mode 600, gitignored). Fixtures hold public keys and transaction hashes only. `packages/scheme-batch-settlement/scripts/lint.ts` rejects anything shaped like a secret seed |
 | G-LICENCE | one-way-channel (Apache-2.0) and Renn (MIT) were read for ideas only; no code copied. Nothing to add to `NOTICE` |
 | G-ZK / G-LEGAL | Not touched (no privacy claims, no pooled or relayer design) |
 
@@ -20,7 +20,7 @@
 | Maintainers prefer reusing one-way-channel unchanged | Medium | The contract design (multi-channel, claim signature) is not adopted | The spec keeps the contract interface narrow. Q2 asks the question directly |
 | No canonical Stellar deployment, and nobody owns one | High | Clients must allowlist contracts; harder to integrate than EVM/SVM | `extra.channelContract` + allowlist rule. Raised as Q1 |
 | `max_entry_ttl` changes by network vote | Low | The measured 180-day number goes stale | The binding does not depend on it (vouchers are not auth entries). The number is cited with its date and ledger |
-| Claim batch hits per-transaction limits | Medium | Fewer channels per claim than hoped | Measured per row (see `docs/SPIKE-01.md` §3). Facilitators can split batches |
+| Claim batch hits per-transaction limits | Medium | Fewer channels per claim than hoped | Measured per row (see `SPIKE-01.md` §3). Facilitators can split batches |
 | Archived channel entry adds a restore fee at claim time | Low | Slightly higher cost for long-idle channels | TTL extended to `max_ttl` on every write. Restoring is automatic on Protocol 23+ |
 | Claim then refund are two transactions | Medium | A failure between them leaves the voucher claimed but the refund not done (no loss: the refund can be retried with the same nonce) | Q3 proposes `claim_and_refund` |
 | Deposit auth entry expires before landing | Medium | Deposit fails on chain (`signature has expired`); a fee is charged to the facilitator | Seen once in testing with `maxTimeoutSeconds = 30` (6 ledgers) on a flaky link. The spec now advises a larger window. Same exposure as upstream #3168 |

@@ -9,19 +9,19 @@ DEMO-ONLY, TESTNET ONLY, unaudited. Nothing in this demo touches mainnet. Writte
 Needs Node 22.18+ (24 used), pnpm 10.22.0, Google Chrome or any browser. Rust is not needed unless you rebuild the contract.
 
 ```sh
-cd projects/x402-batch-settlement
-pnpm install                         # root: library, scripts, tests
+cd x402-stellar                      # repository root
+pnpm install                         # one workspace: library, scripts, tests, web app, docs site
+cd packages/scheme-batch-settlement
 XBS_SKIP_SURFACES=1 bash scripts/check.sh   # optional: Rust + TS checks (needs Rust 1.97.1)
-pnpm test                            # 34 offline TS tests, no Rust needed
+pnpm test                            # 35 offline TS tests, no Rust needed
+cd ../..
 
 cd web
-pnpm install
 pnpm build                           # runs pnpm demo:data (fixtures -> src/data/demo.json), tsc, vite build
 pnpm preview                         # http://localhost:4173
 cd ..
 
 cd site
-pnpm install
 pnpm build && pnpm preview           # http://localhost:4321 (docs: binding spec, measurements)
 cd ..
 ```
@@ -29,11 +29,11 @@ cd ..
 Everything above works offline. For the live part, in a second terminal:
 
 ```sh
-cd projects/x402-batch-settlement
+cd x402-stellar/packages/scheme-batch-settlement
 pnpm demo:serve                      # 127.0.0.1:8402; about 1 minute to fund throwaway accounts with friendbot
 ```
 
-Wait for `listening on http://127.0.0.1:8402`. Keys are created in `.cache/demo-keys.json` (gitignored). The process reuses the channel contract deployed on 2026-11-04 if testnet still has it; otherwise it deploys `target/wasm32v1-none/release/sik_x402_batch_settlement_channel.wasm` (build it first with `bash scripts/build-wasm.sh` if `target/` is absent). Stop with Ctrl-C; unclaimed charges are lost on stop (in memory only, XBS-026).
+Wait for `listening on http://127.0.0.1:8402`. Keys are created in `.cache/batch-settlement/demo-keys.json` (gitignored). The process reuses the channel contract deployed on 2026-11-04 if testnet still has it; otherwise it deploys `channel/target/wasm32v1-none/release/sik_x402_batch_settlement_channel.wasm` (build it first with `bash scripts/build-wasm.sh` in `packages/scheme-batch-settlement/` if `channel/target/` is absent). Stop with Ctrl-C; unclaimed charges are lost on stop (in memory only, XBS-026).
 
 Before an audience: run one call per agent beforehand so friendbot and the first deposits are out of the way, or be ready to talk for 15 to 30 seconds while a deposit lands.
 
@@ -65,15 +65,15 @@ curl http://127.0.0.1:8402/facilitator/supported
 curl -X POST -H 'content-type: application/json' -d '{"agent":"A","count":25}' http://127.0.0.1:8402/demo/call
 curl -X POST http://127.0.0.1:8402/demo/claim
 curl -X POST -H 'content-type: application/json' -d '{"agent":"A"}' http://127.0.0.1:8402/demo/refund
-pnpm demo:session                                                       # headless, rewrites fixtures/testnet/demo-session.json (~7 min)
+pnpm demo:session          # in packages/scheme-batch-settlement/; headless, rewrites fixtures/batch-settlement/testnet/demo-session.json (~7 min)
 ```
 
 ## 4. Known rough edges
 
 - Friendbot can take a minute; the live tab shows "not running" until the process listens.
 - A deposit or claim takes 10 to 30 seconds at the demo's RPC pacing (at most 2 requests per second) on a fast link and an idle machine. An independent audit run on a heavily loaded shared host measured 156 s for the first deposit, 102 s for the second, 98 s for a claim and 130 s for a refund. Warm both agents (one call each) and run a claim and a refund before the audience arrives, and do not rely on the 10 to 30 s figure on an unknown network.
-- `pnpm demo:serve` and `pnpm demo:session` raise Node's per-address connect timeout to 15 s (`--network-family-autoselection-attempt-timeout=15000`). Without it Node's default of 250 ms made every friendbot connect fail on a loaded host (audit, 3 of 3 starts). If you start `scripts/demo-server.ts` by hand, pass the same flag in `NODE_OPTIONS`.
-- Restarts reuse the funded accounts in `.cache/demo-keys.json`, so friendbot is only called on the first start.
+- `pnpm demo:serve` and `pnpm demo:session` raise Node's per-address connect timeout to 15 s (`--network-family-autoselection-attempt-timeout=15000`). Without it Node's default of 250 ms made every friendbot connect fail on a loaded host (audit, 3 of 3 starts). If you start `packages/scheme-batch-settlement/scripts/demo-server.ts` by hand, pass the same flag in `NODE_OPTIONS`.
+- Restarts reuse the funded accounts in `.cache/batch-settlement/demo-keys.json`, so friendbot is only called on the first start.
 - The control routes accept POSTs only from local web apps (`Origin` on localhost or 127.0.0.1), only with `content-type: application/json`, and only for loopback `Host` headers.
 - Testnet resets would remove the 2026-11-04 deployment; the demo then deploys a fresh contract, whose first deposit costs about 30 XLM of testnet rent (XBS-017), paid by the throwaway facilitator account.
 - The live session keeps state in memory only.

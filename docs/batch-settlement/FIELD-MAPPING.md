@@ -1,6 +1,6 @@
 # EVM and SVM `batch-settlement` fields mapped to Stellar
 
-XBS-003 (brief ticket SLC-p090-02). Sources [P]: `scheme_batch_settlement_evm.md` (v1.1, 2026-10-06) and `scheme_batch_settlement_svm.md`, both read at x402 `main` `58e667ff` on 2026-11-04 via `gh api` contents. The Stellar column is the draft in `drafts/scheme_batch_settlement_stellar.md`, implemented in `contracts/channel` and `src/`. "N/A" means the field has no Stellar meaning, and the reason is given.
+XBS-003 (brief ticket SLC-p090-02). Sources [P]: `scheme_batch_settlement_evm.md` (v1.1, 2026-10-06) and `scheme_batch_settlement_svm.md`, both read at x402 `main` `58e667ff` on 2026-11-04 via `gh api` contents. The Stellar column is the draft in `drafts/batch-settlement/scheme_batch_settlement_stellar.md`, implemented in `channel/contracts/channel` and `packages/scheme-batch-settlement/src/`. "N/A" means the field has no Stellar meaning, and the reason is given.
 
 ## 1. `PaymentRequirements`
 
@@ -23,7 +23,7 @@ XBS-003 (brief ticket SLC-p090-02). Sources [P]: `scheme_batch_settlement_evm.md
 | `extra.tokenProgram` | N/A | Token/Token-2022 | N/A (SEP-41 interface only) |
 | `extra.channelContract` | N/A (canonical CREATE2 address `0x4020...0003`) | N/A (canonical program id, MUST NOT be negotiated) | **New field.** No canonical deployment exists yet. The 402 carries `channelContract`, and the client MUST check it against a local allowlist. Once a canonical deployment exists, it becomes a per-network SDK constant and the field becomes informational (open question Q1 in the draft) |
 | `extra.areFeesSponsored` | N/A | N/A | as in `exact` (always `true`) |
-| `extra.paymentFlow`, `recentBlockhash`, `recentSlot`, `memo`, `maxIdleSecs`, `transactionVersions`, `maxClaimChannels`, `maxSettleChannels`, `voucherSigner`, `operator` | N/A | SVM-specific | N/A, except `maxClaimChannels`, which may be added once the batch measurement is final (see `docs/SPIKE-01.md` §3) |
+| `extra.paymentFlow`, `recentBlockhash`, `recentSlot`, `memo`, `maxIdleSecs`, `transactionVersions`, `maxClaimChannels`, `maxSettleChannels`, `voucherSigner`, `operator` | N/A | SVM-specific | N/A, except `maxClaimChannels`, which may be added once the batch measurement is final (see `SPIKE-01.md` §3) |
 | `extra.channelState`, `extra.voucherState` | corrective 402 only | same | same |
 
 ## 2. `ChannelConfig`
@@ -83,4 +83,4 @@ XBS-003 (brief ticket SLC-p090-02). Sources [P]: `scheme_batch_settlement_evm.md
 
 ## 6. Errors
 
-`invalid_batch_settlement_evm_*` and `invalid_batch_settlement_svm_*` map to `invalid_batch_settlement_stellar_*` with the same suffix where the check exists (`channel_id_mismatch`, `receiver_mismatch`, `token_mismatch`, `receiver_authorizer_mismatch`, `withdraw_delay_mismatch`, `withdraw_delay_out_of_range`, `voucher_signature`, `channel_not_found`, `channel_state_read_failed`, `cumulative_exceeds_balance`, `cumulative_below_claimed`, `cumulative_amount_mismatch`, `refund_amount_invalid`, `refund_authorizer_signature`, `channel_busy`). Stellar-only codes: `channel_contract_mismatch`, `deposit_transaction`, `deposit_auth_expiration`, `deposit_simulation_failed`, `claim_authorizer_signature`, `refund_nonce_mismatch`. EVM-only codes for ERC-3009, Permit2 and EIP-2612 are N/A. The full list is in `src/types.ts` (`E`).
+`invalid_batch_settlement_evm_*` and `invalid_batch_settlement_svm_*` map to `invalid_batch_settlement_stellar_*` with the same suffix where the check exists (`channel_id_mismatch`, `receiver_mismatch`, `token_mismatch`, `receiver_authorizer_mismatch`, `withdraw_delay_mismatch`, `withdraw_delay_out_of_range`, `voucher_signature`, `channel_not_found`, `channel_state_read_failed`, `cumulative_exceeds_balance`, `cumulative_below_claimed`, `cumulative_amount_mismatch`, `refund_amount_invalid`, `refund_authorizer_signature`, `channel_busy`). Stellar-only codes: `channel_contract_mismatch`, `deposit_transaction`, `deposit_auth_expiration`, `deposit_simulation_failed`, `claim_authorizer_signature`, `refund_nonce_mismatch`. EVM-only codes for ERC-3009, Permit2 and EIP-2612 are N/A. The full list is in `packages/scheme-batch-settlement/src/types.ts` (`E`).

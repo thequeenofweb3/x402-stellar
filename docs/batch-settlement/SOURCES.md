@@ -4,6 +4,8 @@ Trust tags: [P] primary, read directly; [S] secondary; [I] inferred; [U] unverif
 
 ## Programme
 
+Paths in this section are in the Stellar Institutional Kit (`stellar-institutional-kit/`), not in this repository; the last three also have copies in this repository's `docs/`.
+
 - `briefs/slices/p090-x402-batch-settlement.md` (verified 2026-10-31) [S: earlier agent output, re-checked in `PRIOR-ART.md`]
 - `docs/SESSION_BUILD_2026-11-03.md`, `docs/GATES.md`, `docs/CONVENTIONS.md`, `docs/AGENT_GUIDE.md`
 
@@ -21,7 +23,7 @@ Trust tags: [P] primary, read directly; [S] secondary; [I] inferred; [U] unverif
 - `stellar-experimental/one-way-channel` @ `25dea1b303495a7a4184af7605bbb7671ff08da6`, `contracts/channel/src/lib.rs` (Apache-2.0) [P: read for semantics only, no code copied]
 - `stellar/stellar-mpp-sdk` commit list to 2026-10-23 [P]
 - `tempoxyz/mpp-specs` tree (2026-11-02) [P]
-- Testnet RPC `https://soroban-testnet.stellar.org`: `getLatestLedger`, `getLedgerEntries` (config settings), `simulateTransaction` (enforce/record), `sendTransaction`, `getTransaction` [P: measured, fixtures in `fixtures/testnet/`]
+- Testnet RPC `https://soroban-testnet.stellar.org`: `getLatestLedger`, `getLedgerEntries` (config settings), `simulateTransaction` (enforce/record), `sendTransaction`, `getTransaction` [P: measured, fixtures in `fixtures/batch-settlement/testnet/`]
 - `soroban-sdk` 25.3.2 sources in `~/.cargo/registry` (`crypto.rs` `ed25519_verify`, `storage.rs` `max_ttl`, `contractevent` docs) [P]
 - `@stellar/stellar-sdk` 17.4.0 typings (new XDR API: `toXdr()`, property accessors, `simulateTransaction(tx, leeway, authMode)`) [P]
 

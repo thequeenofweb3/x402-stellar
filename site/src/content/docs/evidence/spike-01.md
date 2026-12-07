@@ -8,7 +8,7 @@ description: "Auth-entry expiration ceiling measured on testnet, and claim costs
 Source: `docs/batch-settlement/SPIKE-01.md` in the project directory.
 
 
-XBS-002 (brief ticket SLC-p090-01). Run 2026-11-04 against `https://soroban-testnet.stellar.org`, protocol 30. Scripts: `scripts/spike.ts`, `scripts/e2e.ts`. Fixtures: `fixtures/testnet/spike-auth-expiry.json`, `fixtures/testnet/e2e-run.json`. All numbers below are [P: measured] unless tagged otherwise.
+XBS-002 (brief ticket SLC-p090-01). Run 2026-11-04 against `https://soroban-testnet.stellar.org`, protocol 30. Scripts: `packages/scheme-batch-settlement/scripts/spike.ts`, `packages/scheme-batch-settlement/scripts/e2e.ts`. Fixtures: `fixtures/batch-settlement/testnet/spike-auth-expiry.json`, `fixtures/batch-settlement/testnet/e2e-run.json`. All numbers below are [P: measured] unless tagged otherwise.
 
 ## 1. Maximum `signatureExpirationLedger` for an address-credential auth entry
 
@@ -47,16 +47,16 @@ Why the cap exists [I: from the reading in #3341, not re-read here]: the host st
 
 ## 2. Can a cumulative voucher be an ed25519 commitment verified by the contract?
 
-Yes. `contracts/channel` verifies `env.crypto().ed25519_verify(payer_authorizer, voucher_message, sig)`, where the message is `domain ‖ networkId ‖ xdr(contract) ‖ channelId ‖ i128be(maxClaimableAmount)` with no ledger field.
+Yes. `channel/contracts/channel` verifies `env.crypto().ed25519_verify(payer_authorizer, voucher_message, sig)`, where the message is `domain ‖ networkId ‖ xdr(contract) ‖ channelId ‖ i128be(maxClaimableAmount)` with no ledger field.
 
 - Unit test `voucher_has_no_ledger_expiry`: a voucher signed at ledger 1,000 is claimed after the ledger moves forward 2,900,000 (and the timestamp 14.5M s). The channel entry's TTL had been extended to `max_ttl` at deposit, so it was still live.
-- Testnet (`scripts/e2e.ts`, 2026-11-04 17:10-17:23 UTC, contract `CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E`, wasm sha256 `a49bb422…8537`): the deployed contract's `channel_id` and `voucher_message` matched the TS encoder byte for byte. One `claim` over two channels redeemed vouchers by `ed25519_verify` and paid the actual charges of 5,350,000 stroops against signed ceilings of 6,100,000 (tx `7bb7406413459604a304e071eedd7a1caff5ba1c302babd82b1b65657befc324`). Replaying the same batch paid 0 (tx `b8f6818f…3f4d`). A cooperative refund returned 28,300,000 (nonce 0 → 1, tx `7fad1ee9…9728`). `finalize_withdraw` was refused before the 120 s delay; a claim inside the delay paid 600,000 (tx `bcdb674a…ccdf8`). After the delay, finalize returned 45,750,000 (tx `f2a9d74d…f4ee`), and a newer voucher's claim was then refused (escrow drained). On testnet the voucher-to-claim gap was minutes, not months; the long gap is covered only by the unit test.
+- Testnet (`packages/scheme-batch-settlement/scripts/e2e.ts`, 2026-11-04 17:10-17:23 UTC, contract `CCRRZ7A3FMSJX46HDHWIKP6IIBLCXSXNFQZNVC3HHNMZRHG3JROEDP5E`, wasm sha256 `a49bb422…8537`): the deployed contract's `channel_id` and `voucher_message` matched the TS encoder byte for byte. One `claim` over two channels redeemed vouchers by `ed25519_verify` and paid the actual charges of 5,350,000 stroops against signed ceilings of 6,100,000 (tx `7bb7406413459604a304e071eedd7a1caff5ba1c302babd82b1b65657befc324`). Replaying the same batch paid 0 (tx `b8f6818f…3f4d`). A cooperative refund returned 28,300,000 (nonce 0 → 1, tx `7fad1ee9…9728`). `finalize_withdraw` was refused before the 120 s delay; a claim inside the delay paid 600,000 (tx `bcdb674a…ccdf8`). After the delay, finalize returned 45,750,000 (tx `f2a9d74d…f4ee`), and a newer voucher's claim was then refused (escrow drained). On testnet the voucher-to-claim gap was minutes, not months; the long gap is covered only by the unit test.
 
 Persistent entries have the same 180-day TTL ceiling, but an archived persistent entry can be restored, while an expired auth entry cannot be fixed. A channel left idle past its TTL needs a restore when it is next claimed. Vouchers signed before archival stay valid. The restore itself was not tested (XBS-016).
 
 ## 3. Costs (simulation, testnet)
 
-Submitted calls (simulation-derived resources; `fixtures/testnet/e2e-run.json` `submittedCosts`):
+Submitted calls (simulation-derived resources; `fixtures/batch-settlement/testnet/e2e-run.json` `submittedCosts`):
 
 | Call | Instructions | Write bytes | RW entries | Min resource fee (stroops) |
 |---|---|---|---|---|

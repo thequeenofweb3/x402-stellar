@@ -8,7 +8,7 @@ description: "Signed message layouts, contract functions and errors, TypeScript 
 Source: `docs/batch-settlement/SPEC.md` in the project directory.
 
 
-Normative for this project. The wire protocol is in `drafts/scheme_batch_settlement_stellar.md` (draft-0). This file pins the interfaces of the code that implements it. A change to any byte layout below is a SPEC change: update the draft, the Rust tests, regenerate `fixtures/vectors/encoding.json` (`UPDATE_VECTORS=1 cargo test`), and re-run the e2e.
+Normative for this project. The wire protocol is in `drafts/batch-settlement/scheme_batch_settlement_stellar.md` (draft-0). This file pins the interfaces of the code that implements it. A change to any byte layout below is a SPEC change: update the draft, the Rust tests, regenerate `fixtures/batch-settlement/vectors/encoding.json` (`UPDATE_VECTORS=1 cargo test`), and re-run the e2e.
 
 ## 1. Byte layouts (shared by Rust and TypeScript)
 
@@ -44,16 +44,16 @@ Events (topics `["x402bs", <name>, channel_id]`): `deposited{amount, balance}`, 
 
 | Module | Exports |
 |---|---|
-| `src/encoding.ts` | `channelId`, `voucherMessage`, `claimMessage`, `refundMessage`, `configScVal`, `claimRowScVal`, `i128be`, `u64be`, `signHex`, `verifyHex`, `networkIdFromPassphrase`, types `ChannelConfig`, `Domain`, `OnchainChannel` |
-| `src/types.ts` | x402 v2 wire types, `E` (error codes), `SCHEME`, delay bounds |
-| `src/client.ts` | `BatchSettlementClient` (`buildDeposit`, `buildVoucher`, `buildRefund`, `applyResponse`, `applyCorrective`), `makeConfig`, `signVoucher`, `depositAuthEntry`, `depositHostFunction` |
-| `src/facilitator.ts` | `StellarBatchSettlementFacilitator` (`verify`, `settle`, `supported`, `checkDepositTransaction`), `Chain` interface, `scI128` |
-| `src/server.ts` | `VoucherManager` (`precheck`, `commit`, `abort`, `claimPayload`, `markClaimed`, `charged`) |
-| `src/chain.ts` | `RpcChain` (testnet `Chain`) |
-| `src/rpc.ts` | testnet helpers; `sendAndWait` refuses any passphrase other than testnet |
-| `src/http.ts` | `HEADER` (`PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, `PAYMENT-RESPONSE`), `encodeHeader`/`decodeHeader` (base64 JSON), `PaymentRequired`, `FacilitatorApi`, `facilitatorHandler` (POST `/verify`, `/settle` with body `{x402Version: 2, paymentPayload, paymentRequirements}`; GET `/supported` → `{kinds: [...]}`), `HttpFacilitatorClient`, `readJson`, `sendJson` |
-| `src/paid-api.ts` | `PaidApi` (`handle`: GET `/api/primes?count=N` 1..100, priced `pricePerItem × N` capped at `requirements.amount`; POST `/api/refund` with a `refund` payload; `claimBatch`; `price`; `onEvent`), `firstPrimes`, type `ApiEvent` |
-| `src/agent.ts` | `PayingAgent` (`call(url)`: answers a 402 with a deposit on the first call or after a refund, a voucher otherwise; adopts a corrective 402 only via `applyCorrective`; tops up on `cumulative_exceeds_balance`/`channel_not_found`; at most three paid attempts. `refund(url, req, amount?)`; `configFor`, `channelIdFor`), types `Exchange`, `CallResult` |
+| `packages/scheme-batch-settlement/src/encoding.ts` | `channelId`, `voucherMessage`, `claimMessage`, `refundMessage`, `configScVal`, `claimRowScVal`, `i128be`, `u64be`, `signHex`, `verifyHex`, `networkIdFromPassphrase`, types `ChannelConfig`, `Domain`, `OnchainChannel` |
+| `packages/scheme-batch-settlement/src/types.ts` | x402 v2 wire types, `E` (error codes), `SCHEME`, delay bounds |
+| `packages/scheme-batch-settlement/src/client.ts` | `BatchSettlementClient` (`buildDeposit`, `buildVoucher`, `buildRefund`, `applyResponse`, `applyCorrective`), `makeConfig`, `signVoucher`, `depositAuthEntry`, `depositHostFunction` |
+| `packages/scheme-batch-settlement/src/facilitator.ts` | `StellarBatchSettlementFacilitator` (`verify`, `settle`, `supported`, `checkDepositTransaction`), `Chain` interface, `scI128` |
+| `packages/scheme-batch-settlement/src/server.ts` | `VoucherManager` (`precheck`, `commit`, `abort`, `claimPayload`, `markClaimed`, `charged`) |
+| `packages/scheme-batch-settlement/src/chain.ts` | `RpcChain` (testnet `Chain`) |
+| `packages/scheme-batch-settlement/src/rpc.ts` | testnet helpers; `sendAndWait` refuses any passphrase other than testnet |
+| `packages/scheme-batch-settlement/src/http.ts` | `HEADER` (`PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, `PAYMENT-RESPONSE`), `encodeHeader`/`decodeHeader` (base64 JSON), `PaymentRequired`, `FacilitatorApi`, `facilitatorHandler` (POST `/verify`, `/settle` with body `{x402Version: 2, paymentPayload, paymentRequirements}`; GET `/supported` → `{kinds: [...]}`), `HttpFacilitatorClient`, `readJson`, `sendJson` |
+| `packages/scheme-batch-settlement/src/paid-api.ts` | `PaidApi` (`handle`: GET `/api/primes?count=N` 1..100, priced `pricePerItem × N` capped at `requirements.amount`; POST `/api/refund` with a `refund` payload; `claimBatch`; `price`; `onEvent`), `firstPrimes`, type `ApiEvent` |
+| `packages/scheme-batch-settlement/src/agent.ts` | `PayingAgent` (`call(url)`: answers a 402 with a deposit on the first call or after a refund, a voucher otherwise; adopts a corrective 402 only via `applyCorrective`; tops up on `cumulative_exceeds_balance`/`channel_not_found`; at most three paid attempts. `refund(url, req, amount?)`; `configFor`, `channelIdFor`), types `Exchange`, `CallResult` |
 
 ## 4. Paid API behaviour (resource server, self-managed vouchers)
 
@@ -66,6 +66,6 @@ Events (topics `["x402bs", <name>, channel_id]`): `deposited{amount, balance}`, 
 7. Refund: precheck (`maxClaimableAmount` must equal the server watermark), claim what was earned if above on-chain `totalClaimed` (same settle), refund `amount` (default all unclaimed escrow) signed by the receiver authorizer; `200` with `PAYMENT-RESPONSE`.
 8. `claimBatch`: one `claim` settle covering every channel with `charged > totalClaimed`, rows at the actual charge.
 
-The demo process (`scripts/demo-lib.ts`) adds `/demo/state` (GET) and `/demo/call|claim|refund|refresh` (POST) for the web app, binds `127.0.0.1` only, and allows CORS only from `http://localhost:*` and `http://127.0.0.1:*`.
+The demo process (`packages/scheme-batch-settlement/scripts/demo-lib.ts`) adds `/demo/state` (GET) and `/demo/call|claim|refund|refresh` (POST) for the web app, binds `127.0.0.1` only, and allows CORS only from `http://localhost:*` and `http://127.0.0.1:*`.
 
 The mechanism is not yet wired into `@x402/core`'s `SchemeNetworkClient/Server/Facilitator` interfaces (XBS-011). The HTTP layer uses the v2 header names but has not been run against `@x402/core`'s own transport.

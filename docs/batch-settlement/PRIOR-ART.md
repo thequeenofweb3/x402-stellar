@@ -12,7 +12,7 @@ Re-check for XBS-001, run 2026-11-04 (UTC) through `gh api` (2 s between REST ca
 
 **Narrowed scope.** The deliverable is an *upstream-shaped* channel binding. It reuses the EVM/SVM wire vocabulary (`channelConfig`, `receiverAuthorizer`, `withdrawDelay`, `deposit`/`voucher`/`refund` payloads, corrective 402, client verification rules). It adds the **measured** testnet answer to #3341's host-limit question, and a small reference contract, client and facilitator that can be run, so the binding can be checked against a working implementation. Renn's pooled design and #3620 (pooled escrow) are cited as alternatives, not competitors to beat.
 
-**Main absorb risk.** The #3341 author offered to write the full binding ("Happy to write the full `scheme_batch_settlement_stellar.md`"). SDF could also extend `stellar-mpp-sdk`'s channel mode. The draft comment in `drafts/` therefore offers to help rather than claiming the work.
+**Main absorb risk.** The #3341 author offered to write the full binding ("Happy to write the full `scheme_batch_settlement_stellar.md`"). SDF could also extend `stellar-mpp-sdk`'s channel mode. The draft comment in `drafts/batch-settlement/` therefore offers to help rather than claiming the work.
 
 ## x402-foundation/x402 (searched 2026-11-04)
 
@@ -28,7 +28,7 @@ Re-check for XBS-001, run 2026-11-04 (UTC) through `gh api` (2 s between REST ca
 
 Upstream spec files read at `main` = `58e667ff091cfb9138c24a06c8f1ddd5546fc438`: `specs/schemes/batch-settlement/scheme_batch_settlement.md`, `_evm.md` (v1.1, 2026-10-06), `_svm.md`, `specs/schemes/exact/scheme_exact_stellar.md`. The TypeScript `@x402/stellar` 2.29.0 (2026-10-28) exports `./exact/{client,facilitator,server}` only [P: npm view].
 
-Issue #3341 [P]: the author states, from reading `rs-soroban-env` (`auth.rs` `verify_and_consume_nonce`, `ledger_info.rs` `max_live_until_ledger_checked`), that an address credential's `signatureExpirationLedger` must be `<= seq + max_entry_ttl - 1`, and that `stellar network settings` showed `max_entry_ttl = 3110400` on testnet. The issue proposes `env.crypto().ed25519_verify` vouchers with no expiry. The comment cites one-way-channel as precedent. **Nobody had reproduced the limit on chain.** XBS-002 does this (see `docs/SPIKE-01.md`).
+Issue #3341 [P]: the author states, from reading `rs-soroban-env` (`auth.rs` `verify_and_consume_nonce`, `ledger_info.rs` `max_live_until_ledger_checked`), that an address credential's `signatureExpirationLedger` must be `<= seq + max_entry_ttl - 1`, and that `stellar network settings` showed `max_entry_ttl = 3110400` on testnet. The issue proposes `env.crypto().ed25519_verify` vouchers with no expiry. The comment cites one-way-channel as precedent. **Nobody had reproduced the limit on chain.** XBS-002 does this (see `SPIKE-01.md`).
 
 ## Stellar and SDF
 

@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0
+# Runs every offline check in the repository (scripts/check.sh) on each push and
+# pull request (XST-006). No secrets and no network writes: the checks never touch
+# testnet. Actions are pinned by commit SHA; the token is read-only and not kept
+# in the checkout.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # Node version from .nvmrc; caches the pnpm store keyed on pnpm-lock.yaml.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # Rust from the pinned rust-toolchain.toml files (both workspaces pin the same channel).
+      - name: Install the pinned Rust toolchain
+        shell: bash
+        run: |
+          channel() { sed -n 's/^channel = "\(.*\)"$/\1/p' "$1"; }
+          want=$(channel contracts/rust-toolchain.toml)
+          [ -n "$want" ] || { echo "no channel in contracts/rust-toolchain.toml"; exit 1; }
+          [ "$want" = "$(channel channel/rust-toolchain.toml)" ] || { echo "contracts/ and channel/ pin different Rust toolchains"; exit 1; }
+          rustup toolchain install "$want" --profile minimal --component rustfmt --component clippy --target wasm32v1-none
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            contracts -> target
+            channel -> target
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: All checks
+        shell: bash
+        run: set -o pipefail; bash scripts/check.sh

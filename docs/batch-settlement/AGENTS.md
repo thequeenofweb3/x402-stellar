@@ -1,5 +1,7 @@
 # x402-batch-settlement: instructions for agents
 
+> **Historical, no longer in force.** These were the agent instructions of the source project, kept for the record (M3, XST-003). Agents in this repository follow its own engineering rules instead. Paths below are as they were in `projects/x402-batch-settlement/`; [`MIGRATION.md`](../../MIGRATION.md) maps each one to this repository.
+
 Follow `docs/AGENT_GUIDE.md` and `docs/SESSION_BUILD_2026-11-03.md` at the programme root, then read `README.md`, `SPEC.md`, `ARCHITECTURE.md`, `TASKS.md`, `TESTING.md`, `RISKS.md`, `PRIOR-ART.md`, `SOURCES.md`, `docs/SPIKE-01.md`, `docs/FIELD-MAPPING.md` and `drafts/scheme_batch_settlement_stellar.md`.
 
 1. Work only inside `projects/x402-batch-settlement/`. Cross-project needs go under "Cross-project requests" in `TASKS.md`.

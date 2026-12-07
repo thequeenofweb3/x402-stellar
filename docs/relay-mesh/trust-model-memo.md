@@ -231,7 +231,7 @@ submission, for example when two facilitators race on the same proof. That is
 a griefing cost of well under a cent per attempt, which is one reason nodes
 should be able to require API keys (supported here, as in [S7]).
 
-## 6. Batching (PRD §16 question 5)
+## 6. Multi-transfer batching (PRD §16 question 5)
 
 **The freshness model permits it, with a constraint.** Two separate questions.
 
@@ -339,5 +339,5 @@ repository.
 | `/x402/v1/settle` handles are single-use | The same replay argument, one level up |
 | The conformance suite checks the chain, not the response | Section 3: responses are unsigned |
 | Nodes run the offline checks before any RPC call | Section 5: bound the cost an unauthenticated caller can impose |
-| Batching is opt-in and outside conformance | Section 6 |
+| Multi-transfer batching is opt-in and outside conformance | Section 6 |
 | The registry holds operator bonds only | Section 2: there are no user funds for a facilitator to hold |

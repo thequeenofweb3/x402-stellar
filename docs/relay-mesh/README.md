@@ -1,4 +1,4 @@
-> **Moved into x402-stellar on 2026-11-28 (M2, XST-002).** This is the relay-mesh README as it was, kept for its record of what was built and measured. Commands still run from the repository root with the same names. Paths changed:
+> **Moved into x402-stellar on 2026-11-28 (M2, XST-002).** This is the relay-mesh README, kept for its record of what was built and measured. Commands still run from the repository root with the same names. Paths below were updated to this repository in M6 (XST-006); dated results are as recorded. Where things moved:
 > - keys and state: `.relaymesh/` is now `.cache/relay-mesh/`;
 > - contract ids: now in `config/testnet/relay-mesh.json`;
 > - the OpenZeppelin API key: now set as `OZ_API_KEY` in the environment, never stored in a file;
@@ -16,10 +16,10 @@ routes payments around whichever of them is down.
 Built from `prd-02-x402-depin-facilitator.md`. Everything here runs against
 **Stellar testnet** with real transactions. Nothing touches mainnet.
 
-- [Trust model memo](docs/trust-model-memo.md): what the payer signs, what a
-  facilitator can and cannot do, replay and expiry, whether batching is safe.
-- [Conformance spec](docs/conformance.md): the 29 cases and what they do not prove.
-- [Membership process](docs/membership.md): how a node gets listed.
+- [Trust model memo](trust-model-memo.md): what the payer signs, what a
+  facilitator can and cannot do, replay and expiry, whether multi-transfer batching is safe.
+- [Conformance spec](conformance.md): the 29 cases and what they do not prove.
+- [Membership process](membership.md): how a node gets listed.
 
 ## Quickstart
 
@@ -28,14 +28,14 @@ Requirements: Node 22.18 or newer (built on 24), pnpm 10, Rust with the
 
 ```bash
 pnpm install
-pnpm setup:testnet       # creates throwaway testnet keys in .relaymesh/ and funds them with friendbot
+pnpm setup:testnet       # creates throwaway testnet keys in .cache/relay-mesh/ and funds them with friendbot
 pnpm contracts:deploy    # builds and deploys the registry and batch router to testnet
 pnpm e2e                 # the whole system, live, on testnet
 ```
 
 `pnpm e2e` is the proof. It starts two facilitator nodes with separate keys,
 ports and databases, the mesh service and a paid resource server, then runs
-the conformance suite, a paid request, five outage drills, batching, payments
+the conformance suite, a paid request, five outage drills, multi-transfer batching, payments
 from a multisig account and from a contract account, and the MCP tool, and
 fails if a single payment is dropped. It prints every transaction hash, and
 for every failover where the time went. See
@@ -45,8 +45,8 @@ Other commands:
 
 | Command | What it does |
 |---|---|
-| `pnpm typecheck` | TypeScript, strict, whole workspace |
-| `pnpm test` | Unit tests (no network) |
+| `pnpm typecheck` | TypeScript, strict, the relay-mesh packages and scripts (`tsconfig.relay-mesh.json`) |
+| `pnpm test` | relay-mesh unit tests (no network); `bash scripts/check.sh` runs every check in the repository |
 | `pnpm contracts:test` | Soroban contract unit tests (`cargo test`) |
 | `pnpm conformance --target <url>` | Conformance suite against any facilitator |
 | `pnpm registry:demo` | Full staking and slashing lifecycle on the deployed registry, with the admin as a 2-of-3 multisig |
@@ -118,15 +118,15 @@ constructed with. It never fails closed (PRD section 10).
 |---|---|
 | `packages/protocol` | x402 v2 wire types, zod schemas, HTTP header codecs |
 | `packages/stellar` | Payload builder, XDR decoding, offline signature check, nonce lookup, event scan |
-| `packages/facilitator` | The node: verification, settlement, signer pool, batching, both HTTP surfaces |
+| `packages/facilitator` | The node: verification, settlement, signer pool, multi-transfer batching, both HTTP surfaces |
 | `packages/gateway` | `RelayGateway` |
 | `packages/conformance` | The suite and its CLI |
 | `packages/mesh` | Discovery and reputation API, prober, canaries, membership, registry mirror, board (`public/`) |
 | `packages/store` | Postgres schema and migrations; embedded PGlite or a real server |
-| `packages/mcp` | MCP server |
+| `packages/mcp` | MCP server. **FROZEN** (see its README) |
 | `packages/demo` | Resource server, paying agent, official-client interop check |
-| `contracts/registry` | Staking and slashing registry (Rust, Soroban) |
-| `contracts/batch-router` | Batch settlement router (Rust, Soroban) |
+| `contracts/registry` | Staking and slashing registry (Rust, Soroban). **FROZEN** (see its README) |
+| `contracts/batch-router` | Multi-transfer batching router (Rust, Soroban); not the x402 `batch-settlement` scheme. **FROZEN** (see its README) |
 | `contracts/simple-account` | A minimal contract account, used to test contract-address payers |
 | `scripts/` | `setup-testnet`, `deploy-contracts`, `registry-demo`, `multisig` and `admin-multisig`, `board-check`, `e2e` |
 
@@ -179,7 +179,7 @@ minutes on a healthy link and several on a slow one, so it can be run as a
 polled job, which is what the board and `pnpm e2e` do. The plain request still
 works on a slow link: the service answers `200` at once and sends whitespace
 until the report is ready, so the body is one JSON document and no client
-timeout is hit. Details in [docs/conformance.md](docs/conformance.md).
+timeout is hit. Details in [conformance.md](conformance.md).
 
 Reputation per window (24h, 7d, 30d):
 `score = 100 × (0.5 × uptime + 0.3 × correctness + 0.2 × latency factor)`.
@@ -211,7 +211,7 @@ stake stays slashable. A censorship challenge can be opened by anyone with a
 bond; if the operator does not answer on-chain by the deadline, anyone can
 convert it to a slash without the admin.
 
-**Batch router** (`contracts/batch-router`). One call, N `transfer` calls,
+**Batch router** (`contracts/batch-router`), for multi-transfer batching. One call, N `transfer` calls,
 each still authorized by its payer's unmodified signature. Holds nothing.
 
 **Simple account** (`contracts/simple-account`). A contract account with one
@@ -224,7 +224,7 @@ The registry's `admin` is an address, and on testnet that address is a classic
 account set up as a **2-of-3 multisig** (three signers of weight 1, every
 threshold 2). The contract did not change: the Soroban host adds up the
 weights of whoever signed the authorization entry and compares the total with
-the account's threshold. `scripts/multisig.ts` turns an admin action into
+the account's threshold. `scripts/relay-mesh/multisig.ts` turns an admin action into
 three steps that separate people can do on separate machines, passing a JSON
 proposal file between them:
 
@@ -306,7 +306,7 @@ on the resource server to use another token.
 ## Results of the runs in this repository
 
 Everything below was run on 2026-10-07 against Stellar testnet. Full logs are
-in `docs/evidence/`. Any hash can be opened at
+in `evidence/`. Any hash can be opened at
 `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
 | Check | Command | Result |
@@ -324,7 +324,7 @@ in `docs/evidence/`. Any hash can be opened at
 - Registry: `CCS7DROW5JWKP3EJWHJ2FAYSB7CCOUEVRV746SNL6TTW6YQKT65Z2OFF`
 - Batch router: `CBLXPFHSHLWX6ZOKOH7HKS6AJRBLZPPXNI2UYCWJAG35BRYXUYETG7N3`
 
-**`pnpm e2e`, final run** (`docs/evidence/e2e.log`)
+**`pnpm e2e`, final run** (`evidence/e2e.log`)
 
 | Step | Outcome | Transaction |
 |---|---|---|
@@ -336,7 +336,7 @@ in `docs/evidence/`. Any hash can be opened at
 | Drill 3: mesh service down | settled on the last-known-good list | `163df494c9484844c5cf6f0ff9932ac298a1c2f9fc84872a2189b269321267a5` |
 | Drill 4: primary settles on-chain, then dies before answering | node B reports the authorization consumed, gateway returns the receipt, payer charged once, 11545 ms | `bd6efeef278bc52071f26337a6e9518e6f74357e1c1632576446a0499717a043` |
 | Drill 5: both nodes killed | settled by OpenZeppelin's hosted facilitator, failover 4036 ms | `c9e2a49606bc6e106aa4f12ceed9e8d898be7c04aef95b454450fa571a6210b1` |
-| Batching | 3 payments in 1 transaction | `5c8f4708d09d887a2390fae490843295dbee0bc7cd06400d23ac8b2bea77abaa` |
+| Multi-transfer batching | 3 payments in 1 transaction | `5c8f4708d09d887a2390fae490843295dbee0bc7cd06400d23ac8b2bea77abaa` |
 | MCP tool `x402.pay_via_mesh` | paid | `bdf1bb44398459d120ef7a7c5f04eaf38cd34f98c10d8774911420748e9e063b` |
 
 The merchant's balance rose by exactly what the payer's fell (106,000
@@ -354,7 +354,7 @@ RPC calls took 1 to 7 seconds. The lost-response recovery is slower (9 to 19 s)
 because the gateway first has to wait for the dead connection to fail and the
 second node then has to locate the settlement on-chain.
 
-**Registry on testnet** (`docs/evidence/registry-demo.log`)
+**Registry on testnet** (`evidence/registry-demo.log`)
 
 | Step | Transaction |
 |---|---|
@@ -371,8 +371,8 @@ second node then has to locate the settlement on-chain.
 
 **OpenZeppelin's hosted facilitator** is the outside fallback in drill 5.
 Conformance results about other teams' facilitators are not published in
-this repository. To include it in `pnpm e2e` (drill 5), put a
-testnet API key in `.relaymesh/oz-testnet-api-key`
+this repository. To include it in `pnpm e2e` (drill 5), set a
+testnet API key as `OZ_API_KEY` in the environment
 (`curl https://channels.openzeppelin.com/testnet/gen`); without one that drill
 is skipped.
 
@@ -390,14 +390,14 @@ is skipped.
   drill freezes the node after that window.
 - The health board was rendered in headless Chrome at desktop (1440 px) and
   phone (390 px) widths against two live nodes; screenshots are in
-  `docs/evidence/health-board-desktop.png` and `health-board-phone.png`.
+  `evidence/health-board-desktop.png` and `health-board-phone.png`.
   Interactive controls (window tabs, self-certify form) were not clicked.
 
 ## What is real and what is not
 
 **Real, exercised on testnet:** payment signing, verification, settlement,
 replay rejection, failover, recovery of a settlement whose response was lost,
-batching through the router contract, the conformance suite, the mesh prober
+multi-transfer batching through the router contract, the conformance suite, the mesh prober
 and canaries, membership application and promotion, contract deployment and
 the full staking and slashing lifecycle.
 
@@ -435,7 +435,7 @@ the full staking and slashing lifecycle.
   different names. See the memo, section 7.
 - **Contract-account and multisig payers, and CAP-71 V2 credentials,** are
   handled in code and not tested.
-- **Batching** is opt-in and outside the conformance spec, because it submits
+- **Multi-transfer batching** is opt-in and outside the conformance spec, because it submits
   a router call where the scheme spec describes the client's own call. See
   the memo, section 6.
 - **The health board** fetches fonts from Google Fonts and falls back to
@@ -459,7 +459,7 @@ the full staking and slashing lifecycle.
 
 ## Security notes
 
-- Secrets live in `.relaymesh/` (gitignored, mode 0600) or the environment.
+- Secrets live in `.cache/relay-mesh/` (gitignored, mode 0600) or the environment.
   `.env.example` documents every variable. No identity in the Stellar CLI's
   global configuration is created, read or modified; deployment passes the
   deployer key through the environment.

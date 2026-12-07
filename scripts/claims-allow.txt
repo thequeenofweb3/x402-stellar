@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Allowed hits for scripts/check-claims.mjs. One per line: path | rule id | text found on exactly one line | reason
+# Each entry exempts one rule on one line; an entry matching no line, several lines or no finding fails the run. Every allowed hit is printed on each run.
+# Adding an entry is a wording decision for the claims auditor and the user, not a way to go green.
+#

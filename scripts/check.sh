@@ -26,6 +26,13 @@ hits=$(grep -rIlE "${excl[@]}" --exclude-dir=.cache '(^|[^A-Z2-7])S[A-Z2-7]{55}(
 [ "$rc" -le 1 ] || { echo "seed scan failed (grep exit $rc)"; exit 1; }
 [ -z "$hits" ] || { echo "possible Stellar secret seed in:"; echo "$hits"; exit 1; }
 
+echo "== Claims wording (G-NOVELTY, scoreboard wording, Varial) (XST-006)"
+bash scripts/check-claims.sh --self-test   # the linter catches its bad cases and passes its good ones
+bash scripts/check-claims.sh
+
+echo "== Relative links in Markdown and the docs site (XST-006)"
+node scripts/check-links.mjs
+
 echo "== Stellar SDK versions (XST-002 review F6, XST-005)"
 # One @stellar/stellar-sdk for the whole workspace since M5 (XST-005).
 # Each line: <folder whose node_modules is checked> <expected version>.

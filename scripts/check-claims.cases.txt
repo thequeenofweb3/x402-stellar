@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0
+# Cases for the claims linter: node scripts/check-claims.mjs --self-test (run by scripts/check.sh).
+# Format: bad|good | prose|code | rule id the line must be flagged with (or - for good) | the line
+# "prose" is Markdown/MDX body text (quoted mentions of a rule word allowed); "code" is
+# everything else: JSON, TS/TSX, Astro, HTML and Markdown frontmatter.
+# Bad lines are made-up examples, not statements about any team.
+
+# G-NOVELTY
+bad | prose | novelty-first | Our gateway is the first x402 facilitator on Stellar.
+bad | prose | novelty-first | For the first time, agents can pay per request on Stellar.
+bad | prose | novelty-first | We ship the first open-source x402 batch-settlement scheme implementation on Stellar.
+bad | prose | novelty-first | With no setup needed, we are the first x402 facilitator on Stellar.
+bad | prose | novelty-first | The project is the first to support batch settlement.
+bad | prose | novelty-first | It is Stellar's first payment channel.
+bad | prose | novelty-novel | A novel way to pay per request.
+bad | prose | novelty-nobody | Nobody has built this before.
+bad | prose | novelty-nobody | It works, and no one has implemented it before.
+good | prose | - | Nothing here claims to be the first.
+good | prose | - | Related work exists; this is not presented as the first.
+good | prose | - | The first deposit into a fresh contract costs about 30 XLM of rent.
+good | prose | - | The first call opens a channel on testnet.
+good | prose | - | The rule bans "first", "novel" and "nobody has built" in claims.
+good | prose | - | No "novel" claim anywhere.
+good | prose | - | Nobody has opened a PR for a Stellar binding.
+
+# S13 words
+bad | prose | scoreboard-words | Facilitator X is x402 certified.
+bad | prose | scoreboard-words | Our facilitator is "x402 compliant".
+bad | prose | scoreboard-words | Not only fast, it is x402 certified.
+bad | prose | scoreboard-words | Without any doubt, our node is x402 compliant.
+bad | code | scoreboard-words | {"description":"The first x402 facilitator on Stellar, x402 certified"}
+bad | code | novelty-first | {"description":"The first x402 facilitator on Stellar, x402 certified"}
+bad | code | novelty-first | <h1 title="The first x402 facilitator on Stellar">{"x402 certified facilitator"}</h1>
+bad | code | scoreboard-words | <h1 title="The first x402 facilitator on Stellar">{"x402 certified facilitator"}</h1>
+bad | prose | scoreboard-words | <h1 title="x402 certified facilitator">Board</h1>
+bad | code | scoreboard-words | title: "Certified x402 facilitator"
+bad | code | scoreboard-words | description: "certified"
+good | prose | - | Independent test results; not a certification, endorsement or security audit.
+good | prose | - | Results are never "certified" or "compliant".
+good | prose | - | Not certified by anyone.
+
+# S13 result lines
+bad | prose | scoreboard-result-line | Passed 22 of 22 applicable cases.
+bad | prose | scoreboard-result-count | The example facilitator passes all 22 cases.
+bad | prose | scoreboard-result-count | Facilitator X passes 22/22 conformance cases.
+bad | prose | scoreboard-result-count | Conformance: 22/22 cases, 100% pass rate
+bad | prose | scoreboard-result-count | All 22 tests pass against the example facilitator.
+bad | prose | scoreboard-result-count | Passed 22 of 24 applicable cases (suite v1.0.0, spec @58e667ff, Stellar testnet), last full run 2026-12-06; another node passes all 22 cases.
+bad | prose | scoreboard-result-line | Passed 22 of 24 applicable cases (suite v1.0.0, spec @58e667ff, Stellar testnet), last full run 2026-12-06; passed 3 of 4 elsewhere.
+good | prose | - | Passed 22 of 24 applicable cases (suite v1.0.0, spec @58e667ff, Stellar testnet), last full run 2026-12-06
+good | code | - | <p>Passed 22 of 24 applicable cases (suite v1.0.0, spec @58e667ff, Stellar testnet), last full run 2026-12-06</p>
+good | prose | - | Contract unit tests: 19; TypeScript tests: 35.
+
+# Wallet name
+bad | prose | wallet-name | Install the Freighter wallet to try it.
+bad | prose | wallet-name | Install the freighter wallet to try it.
+bad | prose | wallet-name | INSTALL FREIGHTER NOW
+bad | prose | wallet-name | Then open Freighter.
+bad | code | wallet-name | <button>Connect Freighter</button>
+good | code | - | import { isConnected } from "@stellar/freighter-api";
+good | code | - | const ok = await window.freighter.isConnected();
+good | prose | - | The wallet package is `freighter-api`.
+good | prose | - | Varial was formerly called "Freighter".

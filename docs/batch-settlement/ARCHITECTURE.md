@@ -48,7 +48,7 @@ agent (PayingAgent) ──GET /api/primes──▶ paid API (PaidApi) ──POST
 |---|---|---|
 | D10 | The paid API talks to the facilitator over HTTP even in the one-process demo | Keeps the three x402 roles separable; a hosted facilitator is a URL change |
 | D11 | The metered route returns primes and charges per prime, capped at the ceiling | Deterministic work with a visible size, so dynamic pricing is easy to see; no external data to fake |
-| D12 | Demo keys live in `.cache/demo-keys.json` (gitignored, mode 600) and the demo reuses the recorded 2026-11-04 deployment when it is still readable | No key in the repo; avoids the 30 XLM first-deposit rent of a fresh contract on every run |
+| D12 | Demo keys live in `.cache/batch-settlement/demo-keys.json` (gitignored, mode 600) and the demo reuses the recorded 2026-11-04 deployment when it is still readable | No key in the repo; avoids the 30 XLM first-deposit rent of a fresh contract on every run |
 | D13 | The web app reads the local demo process, never a mock; without it the live tab says the process is not running | Mock data presented as live is ruled out by the kit's design rules |
 
 ## Not in this version
