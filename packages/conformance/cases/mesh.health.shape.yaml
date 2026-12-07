@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# Not x402: this record tests our own Relay Mesh API (/x402/v1), defined in docs/relay-mesh/conformance.md
+# (originally PRD section 8.1, which is not in this repository). That doc has no MUST/SHOULD/MAY wording,
+# so the level is NONE; profile mesh (a miss is FAIL, never part of an x402 result).
+id: mesh.health.shape
+title: GET /x402/v1/health reports status, version and last settlement time
+status: active
+profile: mesh
+spec:
+  doc: "x402-stellar docs/relay-mesh/conformance.md (our own Relay Mesh API, not x402)"
+  commit: ecc74e96f74ceb7aea8aa28ff9882409fcdc9fe2
+  section: "Cases"
+  level: NONE
+  level_source: none
+  quote: |-
+    | `mesh.health.shape` | health has the three required fields and is not `down` |
+  quote_sha256: 870990f260bb787d05ecd2749d555929a415b05ff9aa8dd24d8beccbe4ad472e
+  snapshot: docs/relay-mesh/conformance.md
+applies_if:
+  surface: relay-mesh
+request:
+  method: GET
+  path: /x402/v1/health
+expected:
+  body:
+    - "has status in ok | degraded | down, version, and last_settlement_ts (ISO-8601 string or null), per docs/relay-mesh/conformance.md"
+    - "status != \"down\""
+  notes:
+    - "HTTP status 200 or 503 (suite.ts) is a note, not a verdict: docs/relay-mesh/conformance.md states no HTTP status for this endpoint. A response that does not parse as the expected schema still fails."
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/mesh.health.shape.ts
+disputes: []

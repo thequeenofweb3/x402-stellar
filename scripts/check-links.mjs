@@ -33,6 +33,9 @@ const root = resolve(rootArg >= 0 ? args[rootArg + 1] ?? '' : join(dirname(fileU
 // repository's tree, not here. They are listed on every run, not checked.
 const OTHER_REPO = new Map([
   ['drafts/batch-settlement/scheme_batch_settlement_stellar.md', 'x402-foundation/x402 specs/schemes/batch-settlement/'],
+  // Verbatim upstream spec copies at the XST-007 pin (docs/scoreboard/spec-snapshot/README.md).
+  ['docs/scoreboard/spec-snapshot/x402-specification-v2.md', 'x402-foundation/x402 specs/'],
+  ['docs/scoreboard/spec-snapshot/scheme_exact_stellar.md', 'x402-foundation/x402 specs/schemes/exact/'],
 ]);
 
 const SITE_DOCS = 'site/src/content/docs/';

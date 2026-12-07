@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# The second isValid == true is how suite.ts observes "MUST NOT commit payment state"; see the notes
+# file for the tension with our own rule P4 (reserve at verify). The first call accepting the payment is
+# a precondition, not a verdict: a facilitator that rejects the payment has committed nothing, so the
+# clause gives no ground for FAIL (suite.ts fails it today).
+id: verify.is-read-only
+title: POST /verify does not consume the payment
+status: active
+profile: core
+spec:
+  doc: x402-foundation/x402 specs/x402-specification-v2.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "7. Facilitator Interface / 7.1 POST /verify"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    `/verify` is **read-only**: it validates payment state but MUST NOT commit payment state or write onchain state.
+  quote_sha256: 1afa729a55511260023cc971a5d4d932546ea9901df9d0a5c3a1b64dfca48a73
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+preconditions:
+  - "step 1 returns a VerifyResponse whose isValid == true; otherwise the case cannot be assessed"
+request:
+  - method: POST
+    path: /verify
+    body: "x402 v2 7.1 request for a valid, unsettled payment built by the runner"
+  - method: POST
+    path: /verify
+    body: "the same request again"
+expected:
+  body:
+    - "step 2 parses as VerifyResponse (x402 v2 5.4.2)"
+    - "step 2: isValid == true"
+  notes:
+    - "HTTP status 200 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "payer is Optional in x402 v2 5.4.2 and is not checked here (suite.ts checks it through verifyOk)."
+  chain:
+    - "after both calls, the payer's authorization nonce for this payment is not consumed on stellar:testnet"
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body, nonce_state, rpc_endpoint]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/verify.is-read-only.ts
+disputes: []

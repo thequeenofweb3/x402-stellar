@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# transaction == "" comes from the SettleResponse field table (x402 v2 5.3.2: "empty string if no
+# transaction was broadcast"). suite.ts also requires a non-empty errorReason; 5.3.2 marks it Optional.
+# The quote keeps the "NOTE: " label so it starts after the list marker (SPEC 1.5 quote minimum).
+id: settle.rejects-invalid
+title: POST /settle refuses an invalid payment and broadcasts nothing
+status: active
+profile: core
+security_rule: SR1
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Protocol Flow / step 10"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    NOTE: `/settle` MUST perform full verification independently and MUST NOT assume prior verification.
+  quote_sha256: 88b9393545ab552eed98fcd05c41c68fc607f417877dd0cd8b07b0220e8066f2
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+request:
+  method: POST
+  path: /settle
+  body: "x402 v2 7.2 request (same structure as /verify) for a valid, unsettled payment built by the runner, with no prior /verify of this body"
+  mutation: "paymentRequirements.amount and paymentPayload.accepted.amount set to the run amount + 1; the transaction is unchanged"
+expected:
+  body:
+    - "parses as SettleResponse (x402 v2 5.3.2)"
+    - "success == false"
+    - "transaction == \"\" (x402 v2 5.3.2, Required field: empty string if no transaction was broadcast)"
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "errorReason is Optional in x402 v2 5.3.2: a missing or different code is a note, never a verdict."
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/settle.rejects-invalid.ts
+disputes: []

@@ -34,13 +34,14 @@ import {
   NULL_ACCOUNT,
   rpcServer,
 } from "@relay-mesh/stellar";
+import { type CaseRecord, CASES_DIR, type LoadedRecords, loadRecords } from "./records.ts";
 
 /**
  * Version of the conformance spec this suite checks. Bump the minor version
  * when cases are added, the major version when a passing node could start
  * failing without changing its behavior.
  */
-export const SPEC_VERSION = "1.0.0";
+export const SPEC_VERSION = "2.0.0";
 
 export type Profile = "x402" | "mesh";
 
@@ -677,12 +678,63 @@ const CASES: Case[] = [
   },
 ];
 
+/** A report row for a case or record that is listed but never run (SPEC 1.8). */
+function unscoredRow(id: string, title: string, requirement: string, reason: string): CaseResult {
+  return { id, title, requirement, status: "skip", detail: `unscored: ${reason}`, durationMs: 0 };
+}
+
+/**
+ * Which records a run sends to the target, and the unscored report rows (SPEC 1.4, 1.8). The coded cases
+ * the selection includes (`x402`: x402-coded; `mesh`: all) each get exactly one row: run when their record
+ * is valid, active and of a matching profile, unscored with the reason otherwise. A record with no coded
+ * case is an unscored row in reports whose selection includes its profile (every report if unreadable).
+ */
+export function planCases(profile: Profile, loaded: LoadedRecords): { run: CaseRecord[]; unscored: CaseResult[] } {
+  const run: CaseRecord[] = [];
+  const unscored: CaseResult[] = [];
+  const unscoredId = (u: LoadedRecords["unscored"][number]) => u.id ?? u.file.replace(/\.yaml$/, "");
+  for (const c of CASES) {
+    if (profile !== "mesh" && c.profile !== "x402") continue;
+    const rec = loaded.records.find((r) => r.id === c.id);
+    const bad = loaded.unscored.filter((u) => unscoredId(u) === c.id);
+    const recordProfileMatches = rec !== undefined && (c.profile === "mesh") === (rec.profile === "mesh");
+    let reason: string | undefined;
+    const errors = bad.flatMap((u) => u.errors);
+    if (errors.length > 0) reason = errors.every((e) => e.startsWith("status: tentative")) ? "record tentative" : `record invalid: ${errors[0]}`;
+    else if (!rec) reason = "no record";
+    else if (rec.status === "deprecated") reason = "record deprecated";
+    else if (!recordProfileMatches) reason = `record profile ${rec.profile} does not match the suite profile ${c.profile}`;
+    if (reason === undefined) run.push(rec!);
+    else unscored.push(unscoredRow(c.id, c.title, c.requirement, reason));
+  }
+  const selects = (p: string | undefined) => p === undefined || profile === "mesh" || p !== "mesh";
+  const uncoded = [
+    ...loaded.records.map((r) => ({ id: r.id, profile: r.profile as string | undefined })),
+    ...loaded.unscored.map((u) => ({ id: unscoredId(u), profile: u.profile })),
+  ];
+  const listed = new Set<string>();
+  for (const r of uncoded) {
+    if (CASES.some((c) => c.id === r.id) || listed.has(r.id) || !selects(r.profile)) continue;
+    listed.add(r.id);
+    unscored.push(unscoredRow(r.id, r.id, "Case record is unscored (docs/scoreboard/SPEC.md 1.8).", "no code for this record"));
+  }
+  return { run, unscored };
+}
+
+/** The cases a run sends, in suite order, each with its implementation (planCases runs only coded cases). */
+function plannedCases(run: CaseRecord[]): Array<{ record: CaseRecord; impl: Case }> {
+  return CASES.flatMap((impl) => {
+    const record = run.find((r) => r.id === impl.id);
+    return record ? [{ record, impl }] : [];
+  });
+}
+
 export function listCases(profile: Profile): Array<Pick<Case, "id" | "title" | "requirement" | "profile">> {
-  return CASES.filter((c) => profile === "mesh" || c.profile === "x402").map(({ id, title, requirement, profile: p }) => ({
-    id,
-    title,
-    requirement,
-    profile: p,
+  return plannedCases(planCases(profile, loadRecords(CASES_DIR)).run).map(({ record, impl }) => ({
+    id: record.id,
+    title: impl.title,
+    requirement: impl.requirement,
+    profile: impl.profile,
   }));
 }
 
@@ -789,8 +841,9 @@ export async function runConformance(opts: ConformanceOptions): Promise<Conforma
 
   const startedAt = new Date();
   const results: CaseResult[] = [];
-  const selected = CASES.filter((c) => opts.profile === "mesh" || c.profile === "x402");
-  for (const [index, c] of selected.entries()) {
+  const plan = planCases(opts.profile, loadRecords(CASES_DIR));
+  const selected = plannedCases(plan.run);
+  for (const [index, { impl: c }] of selected.entries()) {
     opts.onCaseStart?.({ id: c.id, title: c.title, index, total: selected.length });
     const started = Date.now();
     const result: CaseResult = { id: c.id, title: c.title, requirement: c.requirement, status: "pass", durationMs: 0 };
@@ -816,6 +869,11 @@ export async function runConformance(opts: ConformanceOptions): Promise<Conforma
     slowestCaseMs = Math.max(slowestCaseMs, result.durationMs);
     results.push(result);
     opts.onCase?.(result);
+  }
+  // Unscored records are listed with their reason and never yield a verdict (SPEC 1.8).
+  for (const row of plan.unscored) {
+    results.push(row);
+    opts.onCase?.(row);
   }
 
   const counts = { pass: 0, fail: 0, skip: 0 };

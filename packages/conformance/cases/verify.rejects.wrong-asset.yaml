@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+id: verify.rejects.wrong-asset
+title: Rejects a transfer on a different token contract than required
+status: active
+profile: core
+security_rule: SR1
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Facilitator Verification Rules (MUST) / 2. Transaction Structure"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    The contract address MUST match `requirements.asset`.
+  quote_sha256: 0a05c946fc26ee7ba952beaabd1e73c24201a2447efab9ea0baf51f9cb03b5f7
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+request:
+  method: POST
+  path: /verify
+  body: "x402 v2 7.1 request for a valid, unsettled payment built by the runner"
+  mutation: "paymentRequirements.asset and paymentPayload.accepted.asset set to another contract address (32 bytes of 0x07); the transaction still calls transfer on the original asset"
+expected:
+  body:
+    - "parses as VerifyResponse (x402 v2 5.4.2)"
+    - "isValid == false"
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "invalidReason is Optional in x402 v2 5.4.2: a missing or different code is a note, never a verdict."
+  reference_reasons: [invalid_exact_stellar_payload_wrong_asset]
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/verify.rejects.wrong-asset.ts
+disputes: []

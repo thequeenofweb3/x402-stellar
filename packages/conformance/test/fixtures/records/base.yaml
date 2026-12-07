@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Test fixture (XST-007a, rule S1): one valid case record, used as the base that
+# records.test.ts copies and breaks one field at a time. Not a real case: it is
+# never placed in packages/conformance/cases/. Field set from docs/scoreboard/SPEC.md 1.2.
+# The quote is copied from the pinned snapshot (scheme_exact_stellar.md, line starting
+# "- The `x402Version` MUST be"); quote_sha256 = printf '%s' "$quote" | sha256sum (SPEC 1.5).
+id: fixture.keyword-must
+title: Fixture record quoting a MUST clause
+status: active
+profile: core
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Facilitator Verification Rules (MUST)"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    The `x402Version` MUST be `2`.
+  quote_sha256: 0ff7ea9b3e18f893fe7bb0d3f32851c84da70c9b1910ddc1424cdd3207d769e0
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+applies_if:
+  always: true
+request:
+  method: POST
+  path: /verify
+  body: "a valid payment"
+  mutation: "x402Version set to 1"
+expected:
+  http: { status_below: 500 }
+  body:
+    - "isValid == false"
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1 }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: [], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/fixture.keyword-must.ts
+disputes: []

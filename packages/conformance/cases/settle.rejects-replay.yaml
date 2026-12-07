@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# Clause choice: suite.ts cites x402 v2 10.1, which describes EIP-3009 only and has no keyword. On Stellar,
+# /settle MUST verify independently (flow step 10), and verification MUST re-simulate against the current
+# ledger state, where the consumed nonce makes the replay fail. Rule 5's re-simulation MUST is quoted.
+id: settle.rejects-replay
+title: POST /settle refuses a payment that has already settled
+status: active
+profile: core
+security_rule: SR5
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Facilitator Verification Rules (MUST) / 5. Simulation"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    The facilitator MUST re-simulate the transaction against the current ledger state.
+  quote_sha256: 2935e8894ebf2c6d3a1ec68a2bc490585a33910b9dc99b5cd6257cb8607c79b1
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+depends_on: [settle.settles-valid]
+request:
+  method: POST
+  path: /settle
+  body: "the exact x402 v2 7.2 request that settle.settles-valid settled in this run"
+expected:
+  body:
+    - "parses as SettleResponse (x402 v2 5.3.2)"
+    - "success == false"
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "errorReason is Optional in x402 v2 5.3.2: a missing or different code is a note, never a verdict."
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8. A /settle is sent once and never retried (P1)." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/settle.rejects-replay.ts
+disputes: []

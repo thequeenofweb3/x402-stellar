@@ -30,6 +30,10 @@ echo "== Claims wording (G-NOVELTY, scoreboard wording, Varial) (XST-006)"
 bash scripts/check-claims.sh --self-test   # the linter catches its bad cases and passes its good ones
 bash scripts/check-claims.sh
 
+echo "== Upstream spec snapshot unchanged (XST-007)"
+# Verbatim copies at the pinned commit; case records quote them (docs/scoreboard/spec-snapshot/README.md).
+(cd docs/scoreboard/spec-snapshot && sha256sum --quiet -c SHA256SUMS)
+
 echo "== Relative links in Markdown and the docs site (XST-006)"
 node scripts/check-links.mjs
 

@@ -1,0 +1,314 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "SPDX-License-Identifier: Apache-2.0. Conformance case record: ENGINEERING.md appendix C, rule S1. Field meanings and the checks a schema cannot express (file name, quote found in snapshot, quote_sha256, depends_on ids) are in docs/scoreboard/SPEC.md section 1 (XST-007a).",
+  "title": "Conformance case record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "status",
+    "profile",
+    "spec",
+    "applies_if",
+    "request",
+    "expected",
+    "side_effects",
+    "flake_policy",
+    "evidence",
+    "history",
+    "sabotage_mock",
+    "disputes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|XS(?:-[A-Z0-9]+)+)$"
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "enum": ["active", "tentative", "deprecated"] },
+    "profile": { "type": "string", "enum": ["core", "optional", "resilience", "security", "mesh"] },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doc", "commit", "section", "level", "level_source", "quote", "quote_sha256", "snapshot"],
+      "properties": {
+        "doc": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "section": { "type": "string", "minLength": 1 },
+        "level": { "type": "string", "enum": ["MUST", "SHOULD", "MAY", "NONE"] },
+        "level_source": { "type": "string", "enum": ["keyword", "required-field", "endpoint-purpose", "none"] },
+        "quote": {
+          "$comment": "Quote minimum, SPEC 1.5 parts 3 and 4: at least five words, no Markdown heading line. Parts 1 and 2 (boundaries) are loader checks.",
+          "type": "string",
+          "minLength": 1,
+          "allOf": [
+            { "type": "string", "pattern": "^\\S+(?:\\s+\\S+){4}" },
+            { "not": { "type": "string", "pattern": "(?:^|\\n)[ \\t]*#" } }
+          ]
+        },
+        "quote_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "snapshot": { "type": "string", "pattern": "^[^/].*[^/]$" },
+        "scheme_doc": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "$comment": "keyword: the level is the keyword the quote holds.",
+          "if": { "type": "object", "required": ["level_source"], "properties": { "level_source": { "const": "keyword" } } },
+          "then": { "type": "object", "properties": { "level": { "enum": ["MUST", "SHOULD", "MAY"] } } }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["level_source", "level"],
+            "properties": { "level_source": { "const": "keyword" }, "level": { "const": "MUST" } }
+          },
+          "then": { "type": "object", "properties": { "quote": { "type": "string", "pattern": "\\bMUST\\b" } } }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["level_source", "level"],
+            "properties": { "level_source": { "const": "keyword" }, "level": { "const": "SHOULD" } }
+          },
+          "then": { "type": "object", "properties": { "quote": { "type": "string", "pattern": "\\bSHOULD\\b" } } }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["level_source", "level"],
+            "properties": { "level_source": { "const": "keyword" }, "level": { "const": "MAY" } }
+          },
+          "then": { "type": "object", "properties": { "quote": { "type": "string", "pattern": "\\bMAY\\b" } } }
+        },
+        {
+          "$comment": "required-field: user ruling 2026-12-07 (XST-007 answer 11); scores as MUST; the quote is a field-table row marked Required.",
+          "if": { "type": "object", "required": ["level_source"], "properties": { "level_source": { "const": "required-field" } } },
+          "then": {
+            "type": "object",
+            "properties": {
+              "level": { "const": "MUST" },
+              "quote": { "type": "string", "pattern": "\\|\\s*Required\\s*\\|" }
+            }
+          }
+        },
+        {
+          "$comment": "endpoint-purpose: user ruling 2026-12-07 (XST-007 answer 12); scores as MUST.",
+          "if": { "type": "object", "required": ["level_source"], "properties": { "level_source": { "const": "endpoint-purpose" } } },
+          "then": { "type": "object", "properties": { "level": { "const": "MUST" } } }
+        },
+        {
+          "if": { "type": "object", "required": ["level_source"], "properties": { "level_source": { "const": "none" } } },
+          "then": { "type": "object", "properties": { "level": { "const": "NONE" } } }
+        }
+      ]
+    },
+    "applies_if": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "always": { "type": "boolean", "const": true },
+        "supported_kind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x402Version", "scheme", "network"],
+          "properties": {
+            "x402Version": { "type": "integer" },
+            "scheme": { "type": "string", "minLength": 1 },
+            "network": { "type": "string", "minLength": 1 }
+          }
+        },
+        "surface": { "type": "string", "enum": ["x402-facilitator", "relay-mesh"] }
+      }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "preconditions": { "$ref": "#/definitions/strings" },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "randomize": { "$ref": "#/definitions/strings" }
+      }
+    },
+    "request": {
+      "anyOf": [
+        { "$ref": "#/definitions/step" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/step" } }
+      ]
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["http"] }, { "required": ["body"] }, { "required": ["chain"] }],
+      "properties": {
+        "http": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+            "status_in": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "integer", "minimum": 100, "maximum": 599 }
+            },
+            "status_below": { "type": "integer", "minimum": 101, "maximum": 600 }
+          }
+        },
+        "body": { "$ref": "#/definitions/strings" },
+        "chain": { "$ref": "#/definitions/strings" },
+        "notes": { "$ref": "#/definitions/strings" },
+        "reference_reasons": { "$ref": "#/definitions/strings" }
+      }
+    },
+    "side_effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["moves_testnet_funds", "facilitator_pays_fee"],
+      "properties": {
+        "moves_testnet_funds": { "type": "boolean" },
+        "facilitator_pays_fee": { "type": "boolean" },
+        "max_cost_xlm": { "type": "number", "minimum": 0 }
+      }
+    },
+    "flake_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempts"],
+      "properties": {
+        "attempts": { "type": "integer", "minimum": 1 },
+        "spacing_seconds": { "type": "integer", "minimum": 0 },
+        "fail_if": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["added_in", "changed_in", "deprecated_in"],
+      "properties": {
+        "added_in": { "type": "string", "minLength": 1 },
+        "changed_in": { "$ref": "#/definitions/strings" },
+        "deprecated_in": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] }
+      }
+    },
+    "sabotage_mock": {
+      "type": "string",
+      "pattern": "^packages/conformance/test/mocks/sabotage/[^/]+\\.ts$"
+    },
+    "disputes": { "type": "array" },
+    "security_rule": { "type": "string", "enum": ["SR1", "SR2", "SR3", "SR4", "SR5", "SR6", "SR7", "SR8"] }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": ["profile"],
+        "properties": { "profile": { "const": "core" } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": { "level": { "const": "MUST" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": ["profile"],
+        "properties": { "profile": { "const": "optional" } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": { "level": { "enum": ["SHOULD", "MAY"] } }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Allowed snapshots, SPEC 1.5: mesh records quote our own API doc. Symlink resolution is a loader check.",
+      "if": {
+        "type": "object",
+        "required": ["profile"],
+        "properties": { "profile": { "const": "mesh" } }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": { "snapshot": { "const": "docs/relay-mesh/conformance.md" } }
+          }
+        }
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {
+              "snapshot": {
+                "enum": [
+                  "docs/scoreboard/spec-snapshot/x402-specification-v2.md",
+                  "docs/scoreboard/spec-snapshot/scheme_exact_stellar.md"
+                ]
+              },
+              "commit": { "const": "90e3913076b8c5a4681ca80f3658ea0c13af1bee" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Level NONE is scored only as our own mesh API, or not at all (tentative).",
+      "if": {
+        "type": "object",
+        "required": ["spec"],
+        "properties": {
+          "spec": { "type": "object", "required": ["level"], "properties": { "level": { "const": "NONE" } } }
+        }
+      },
+      "then": {
+        "anyOf": [
+          { "type": "object", "required": ["profile"], "properties": { "profile": { "const": "mesh" } } },
+          { "type": "object", "required": ["status"], "properties": { "status": { "const": "tentative" } } }
+        ]
+      }
+    }
+  ],
+  "definitions": {
+    "strings": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "path"],
+      "properties": {
+        "method": { "type": "string", "enum": ["GET", "POST"] },
+        "path": { "type": "string", "pattern": "^/" },
+        "body": { "type": "string", "minLength": 1 },
+        "mutation": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

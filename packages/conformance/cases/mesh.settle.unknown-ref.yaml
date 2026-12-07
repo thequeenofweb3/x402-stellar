@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# Not x402: this record tests our own Relay Mesh API (/x402/v1), defined in docs/relay-mesh/conformance.md.
+# That doc has no MUST/SHOULD/MAY wording, so the level is NONE; profile mesh.
+id: mesh.settle.unknown-ref
+title: POST /x402/v1/settle fails for an unknown settlement_ref
+status: active
+profile: mesh
+spec:
+  doc: "x402-stellar docs/relay-mesh/conformance.md (our own Relay Mesh API, not x402)"
+  commit: ecc74e96f74ceb7aea8aa28ff9882409fcdc9fe2
+  section: "Cases"
+  level: NONE
+  level_source: none
+  quote: |-
+    | `mesh.settle.unknown-ref` | an unknown ref fails with an empty hash |
+  quote_sha256: 2b9f9d697f12ee95566906b65b476ceb2a732d710d419a66fe8acff1100400de
+  snapshot: docs/relay-mesh/conformance.md
+applies_if:
+  surface: relay-mesh
+request:
+  method: POST
+  path: /x402/v1/settle
+  body: "{ settlement_ref: \"sr_does_not_exist\" }"
+expected:
+  body:
+    - "parses as the mesh settle response { soroban_tx_hash, status, reason? }"
+    - "status == \"failed\""
+    - "soroban_tx_hash == \"\""
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: docs/relay-mesh/conformance.md states no HTTP status for this endpoint. A response that does not parse as the expected schema still fails."
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/mesh.settle.unknown-ref.ts
+disputes: []

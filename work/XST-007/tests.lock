@@ -1,0 +1,5 @@
+bc9ac3d27758e9b8e2cd946086bea08d99e1a51a4a1f2167d3be341a043c0114  packages/conformance/test/records.test.ts
+d74742a633aba363727b73dc12b89b0073e0a369edbe86aa2257500ef979ff2e  packages/conformance/test/fixtures/records/base.yaml
+e4f5e9666076ecacdb514090b02dca3ee5efd64db257c8145c73324bb701e778  packages/conformance/test/fixtures/records/quotes.yaml
+2931d6f40333189026bce7ba63529799e1298e4767bfa1cc8b32a0aed7fc36e3  packages/conformance/test/records-review.test.ts
+de5a191973ad58107cc9988a4a267b66feb1db8743d1863b45fb6f07588309bd  packages/conformance/test/fixtures/records/review-quotes.yaml

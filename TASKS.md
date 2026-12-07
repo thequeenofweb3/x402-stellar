@@ -11,7 +11,7 @@ One ticket per milestone to start; the Lead splits any ticket over about 100 cha
 | XST-004 | M4 #3341 reply ready to send | C | XST-003 | DONE(2026-12-06, #3341 reply ready for the user to send; not posted) |
 | XST-005 | M5 One toolchain | B | XST-002, XST-003 | DONE(2026-12-06, one toolchain; live testnet run stops at batching, accepted by the user) |
 | XST-006 | M6 CI, one docs set, naming, freezes | B | XST-005 | DONE(2026-12-07, CI workflow, one docs set, glossary, claims and link checks, freezes, SECURITY.md; workflow not yet run on GitHub) |
-| XST-007 | M7 Conformance against any facilitator | A | XST-006 | IN-PROGRESS (2026-12-07; contract drafted, waiting for user approval) |
+| XST-007 | M7 Conformance against any facilitator | A | XST-006 | IN-PROGRESS (2026-12-07; 007a done: case records, spec snapshot, suite 2.0.0; 007b next) |
 | XST-008 | M8 Scoreboard with history | A | XST-007 | TODO |
 | XST-009 | M9 Stellar mainnet x402 index (read-only) | B | XST-007 | TODO |
 | XST-010 | M10 Gateway routes across outside operators | A | XST-008 | TODO |

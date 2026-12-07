@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# Not x402: this record tests our own Relay Mesh API (/x402/v1), defined in docs/relay-mesh/conformance.md.
+# That doc has no MUST/SHOULD/MAY wording, so the level is NONE; profile mesh.
+# The 2 s margin is suite.ts's (meshSettledAt - 2_000).
+id: mesh.health.last-settlement
+title: Health reports the time of the latest settlement
+status: active
+profile: mesh
+spec:
+  doc: "x402-stellar docs/relay-mesh/conformance.md (our own Relay Mesh API, not x402)"
+  commit: ecc74e96f74ceb7aea8aa28ff9882409fcdc9fe2
+  section: "Cases"
+  level: NONE
+  level_source: none
+  quote: |-
+    | `mesh.health.last-settlement` | `last_settlement_ts` moves forward after a settlement |
+  quote_sha256: bbb2843b68be3fd60bc78900a2f196905069ad1269df1fd6cbe90571b8b618aa
+  snapshot: docs/relay-mesh/conformance.md
+applies_if:
+  surface: relay-mesh
+depends_on: [mesh.settle.confirms]
+request:
+  method: GET
+  path: /x402/v1/health
+expected:
+  body:
+    - "parses as the mesh health response { status, version, last_settlement_ts }"
+    - "last_settlement_ts != null"
+    - "last_settlement_ts >= (time mesh.settle.confirms sent its settle request) - 2 s"
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: [], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/mesh.health.last-settlement.ts
+disputes: []

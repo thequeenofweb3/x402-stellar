@@ -23,6 +23,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { SPEC_VERSION } from "@relay-mesh/conformance";
 import { describeLink, loadKeys, measureLink, ROOT, type Service, sleep, startService, stopService, waitForHttp } from "./lib.ts";
 
 // Not 4190 for DevTools: `fetch` refuses that port (it is on the WHATWG blocked-port list).
@@ -275,10 +276,10 @@ async function main(): Promise<void> {
   }
   const minutes = ((Date.now() - suiteStarted) / 60_000).toFixed(1);
   check(seen.size >= 3, `progress advanced while the suite ran (${seen.size} distinct readings)`);
-  check(verdict.startsWith("CONFORMANT / SPEC 1.0.0 / 29 PASS / 0 FAIL / 0 SKIP"), `the run ends in a verdict after ${minutes} min: "${verdict || "none before the timeout"}"`);
+  check(verdict.startsWith(`CONFORMANT / SPEC ${SPEC_VERSION} / 29 PASS / 0 FAIL / 0 SKIP`), `the run ends in a verdict after ${minutes} min: "${verdict || "none before the timeout"}"`);
   check((await page.eval<number>(`document.querySelectorAll("#test-out .cases li").length`)) === 29, "all 29 case results are listed");
   check(await page.waitFor(`!document.querySelector("#run").disabled && ${text("#run")} === "RUN SUITE >>>"`, "button restored"), "the button is restored when the run ends");
-  check(await page.waitFor(`document.querySelector('#rows tr[data-id="node-b"] td:last-child')?.textContent === "PASS 1.0.0"`, "register shows the pass", 15_000), "the register shows node-b as PASS 1.0.0 afterwards");
+  check(await page.waitFor(`document.querySelector('#rows tr[data-id="node-b"] td:last-child')?.textContent === "PASS ${SPEC_VERSION}"`, "register shows the pass", 15_000), `the register shows node-b as PASS ${SPEC_VERSION} afterwards`);
   await page.screenshot(join(ROOT, "docs/relay-mesh/evidence/board-check-selftest-done.png"));
 
   console.log("\n[6] phone width");

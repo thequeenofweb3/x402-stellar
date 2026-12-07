@@ -42,7 +42,9 @@ const rootArg = args.indexOf('--root');
 const root = resolve(rootArg >= 0 ? args[rootArg + 1] ?? '' : join(here, '..'));
 
 const INCLUDE = /(\.(md|mdx|astro|html|tsx|jsx)|(^|\/)package\.json)$|^site\/astro\.config\.mjs$|^(web|site)\/src\/.+\.ts$/;
-const EXCLUDE = /^(work\/|\.claude\/|fixtures\/|docs\/[^/]+\/evidence\/)|node_modules\//;
+// docs/scoreboard/spec-snapshot/: verbatim upstream spec copies (XST-007); their wording
+// is upstream's, not ours. Only those two exact files; anything else there is read.
+const EXCLUDE = /^(work\/|\.claude\/|fixtures\/|docs\/[^/]+\/evidence\/|docs\/scoreboard\/spec-snapshot\/(x402-specification-v2|scheme_exact_stellar)\.md$)|node_modules\//;
 const ALLOW_FILE = 'scripts/claims-allow.txt';
 const CASES_FILE = join(here, 'check-claims.cases.txt');
 

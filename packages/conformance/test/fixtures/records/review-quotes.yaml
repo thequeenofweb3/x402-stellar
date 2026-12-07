@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0
+# Test fixture (XST-007a review fixes, rule S1): quotes for the quote minimum of
+# docs/scoreboard/SPEC.md 1.5, used by records-review.test.ts.
+#
+# Each entry is copied verbatim from `snapshot`. `kind` says how the test wraps it:
+#   x402: profile core, level MUST, level_source keyword (every x402 quote here holds MUST),
+#         spec.commit = the pin;
+#   mesh: profile mesh, level NONE, level_source none, spec block of a real mesh record.
+# `breaks` lists the SPEC 1.5 quote-minimum rules the quote breaks:
+#   1 start boundary, 2 end boundary, 3 at least five words, 4 no heading line.
+# records-review.test.ts first checks each quote occurs in its snapshot and that an
+# independent reading of rules 1-4 gives exactly `breaks`, so a wrong entry fails loudly.
+
+# Bare keyword (reviewers' reproducer).
+bare_must:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST)"
+  breaks: [1, 2, 3]
+  quote: |-
+    MUST
+
+# Mid-sentence fragment, both ends inside a sentence. Occurs twice (lines starting
+# "- The transaction source account" and "- The operation source account"); neither occurrence is at a boundary.
+fragment:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST) > 4. Facilitator Safety"
+  breaks: [1, 2]
+  quote: |-
+    source account provided by the client MUST NOT be
+
+# Starts mid-sentence, ends at a line end.
+start_mid:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST) > 4. Facilitator Safety"
+  breaks: [1]
+  quote: |-
+    provided by the client MUST NOT be the facilitator's address.
+
+# Starts after a list marker, ends mid-sentence (last character is not . ! ?).
+end_mid:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST) > 4. Facilitator Safety"
+  breaks: [2]
+  quote: |-
+    The facilitator MUST NOT be the `from` address
+
+# A heading line alone: five whitespace-separated words, holds MUST, both boundaries fine.
+heading_only:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST)"
+  breaks: [4]
+  quote: |-
+    ## Facilitator Verification Rules (MUST)
+
+# A heading line followed by a clause.
+heading_first:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST) > 4. Facilitator Safety"
+  breaks: [4]
+  quote: |-
+    ### 4. 🚨🚨🚨 Facilitator Safety
+
+    - The transaction source account provided by the client MUST NOT be the facilitator's address.
+
+# A heading line inside the quote.
+heading_inside:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST) > 5. Simulation"
+  breaks: [4]
+  quote: |-
+    These checks prevent the fee payer from being tricked into transferring their own funds or sponsoring unintended actions.
+
+    ### 5. Simulation
+
+    - The facilitator MUST re-simulate the transaction against the current ledger state.
+
+# Positive: starts after a sentence end inside a line, ends on a sentence end followed by a space.
+in_line_sentence:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Transaction Fees > Safety ceiling: maxTransactionFeeStroops"
+  breaks: []
+  quote: |-
+    If the simulation-derived settlement fee exceeds this ceiling, the facilitator MUST reject verification with `invalid_exact_stellar_payload_fee_exceeds_maximum`.
+
+# Positive: starts after a sentence end inside a line, ends at the line end.
+in_line_to_eol:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Transaction Fees"
+  breaks: []
+  quote: |-
+    The facilitator MUST NOT use the client's fee bid when rebuilding the transaction.
+
+# Positive: starts after indentation and one list marker (nested list item).
+nested_list_item:
+  kind: x402
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  section: "Facilitator Verification Rules (MUST) > 2. Transaction Structure"
+  breaks: []
+  quote: |-
+    **Argument 1 (to)**: MUST equal `requirements.payTo` exactly.
+
+# Mesh: four words, both boundaries fine (sentence start inside a line, line end).
+mesh_four_words:
+  kind: mesh
+  snapshot: docs/relay-mesh/conformance.md
+  section: "Relay Mesh conformance spec"
+  breaks: [3]
+  quote: |-
+    Passing needs nobody's approval.
+
+# Mesh: starts mid-sentence, spans two lines, ends on a sentence end followed by a space.
+mesh_fragment:
+  kind: mesh
+  snapshot: docs/relay-mesh/conformance.md
+  section: "Relay Mesh conformance spec"
+  breaks: [1]
+  quote: |-
+    operator can
+    run the suite against their own node.
+
+# Mesh positive: the whole sentence, spanning two lines.
+mesh_sentence:
+  kind: mesh
+  snapshot: docs/relay-mesh/conformance.md
+  section: "Relay Mesh conformance spec"
+  breaks: []
+  quote: |-
+    Any operator can
+    run the suite against their own node.

@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# The probe uses latest ledger + 5000 (suite.ts). With the 5-second fallback the spec names and the
+# runner's longest payment lifetime (600 s, suite.ts MAX_PAYMENT_LIFETIME_SECONDS) the bound is 120 ledgers.
+id: verify.rejects.expiration-too-far
+title: Rejects an authorization that outlives maxTimeoutSeconds
+status: active
+profile: core
+security_rule: SR3
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Facilitator Verification Rules (MUST) / 3. Authorization Entries"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    The auth entry expiration ledger MUST NOT exceed `currentLedger + ceil(maxTimeoutSeconds / estimatedLedgerSeconds)`.
+  quote_sha256: 35ab5a811106d3970d65f9caa772c49b73b49e8a05827df11ae3357b51deb149
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+request:
+  method: POST
+  path: /verify
+  body: "x402 v2 7.1 request for a payment built by the runner"
+  mutation: "the payer signs the authorization entry with expiration ledger = latest ledger + 5000"
+expected:
+  body:
+    - "parses as VerifyResponse (x402 v2 5.4.2)"
+    - "isValid == false"
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "invalidReason is Optional in x402 v2 5.4.2: a missing or different code is a note, never a verdict."
+  reference_reasons: [invalid_exact_stellar_signature_expiration_too_far]
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body, ledger]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/verify.rejects.expiration-too-far.ts
+disputes: []

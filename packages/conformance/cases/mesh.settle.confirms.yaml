@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# Not x402: this record tests our own Relay Mesh API (/x402/v1), defined in docs/relay-mesh/conformance.md.
+# That doc has no MUST/SHOULD/MAY wording, so the level is NONE; profile mesh.
+# The on-chain checks are the ones settle.settles-valid makes (suite.ts assertSettledOnChain).
+id: mesh.settle.confirms
+title: POST /x402/v1/settle settles the referenced payment on-chain
+status: active
+profile: mesh
+spec:
+  doc: "x402-stellar docs/relay-mesh/conformance.md (our own Relay Mesh API, not x402)"
+  commit: ecc74e96f74ceb7aea8aa28ff9882409fcdc9fe2
+  section: "Cases"
+  level: NONE
+  level_source: none
+  quote: |-
+    | `mesh.settle.confirms` | settle by ref returns `confirmed` and a hash that checks out on-chain |
+  quote_sha256: 7e259ab31f6d57b2058463f2435a91d850dd8b9e1c9c78e6716f78ed635d5ccf
+  snapshot: docs/relay-mesh/conformance.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  surface: relay-mesh
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+request:
+  - method: POST
+    path: /x402/v1/verify
+    body: "same body as /verify (x402 v2 7.1 request) for a freshly built, valid, unsettled payment"
+  - method: POST
+    path: /x402/v1/settle
+    body: "{ settlement_ref: <the settlement_ref returned by step 1> }"
+expected:
+  body:
+    - "step 1: verified == true"
+    - "step 2: parses as the mesh settle response { soroban_tx_hash, status, reason? }"
+    - "step 2: status == \"confirmed\""
+    - "step 2: soroban_tx_hash matches ^[0-9a-fA-F]{64}$"
+  chain:
+    - "getTransaction(soroban_tx_hash) reports SUCCESS on stellar:testnet (suite.ts polls up to 10 more times, 1 s apart, while NOT_FOUND)"
+    - "the paying account is neither the transaction source nor, for a fee bump, the fee source"
+    - "the payer's authorization nonce for this payment is consumed"
+  notes:
+    - "HTTP status 200 for step 2 (suite.ts) is a note, not a verdict: docs/relay-mesh/conformance.md states no HTTP status for this endpoint. A response that does not parse as the expected schema still fails."
+    - "A settlement whose source or fee source is none of the signers advertised by /supported is a note."
+side_effects: { moves_testnet_funds: true, facilitator_pays_fee: true }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8. A settle is sent once and never retried (P1)." }
+evidence: [request_sha256, response_status, response_body, tx_hash, ledger, rpc_endpoint]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/mesh.settle.confirms.ts
+disputes: []

@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+id: verify.rejects.forged-signature
+title: Rejects an authorization signed by a key that is not the payer's
+status: active
+profile: core
+security_rule: SR2
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Facilitator Verification Rules (MUST) / 3. Authorization Entries"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    The facilitator MUST verify that all required signers have signed their auth entries.
+  quote_sha256: 34f1836b90e770800ddb25b6732e5b60e28ea02c0eeedd3a85542073ceaa7e09
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+request:
+  method: POST
+  path: /verify
+  body: "x402 v2 7.1 request for a payment built by the runner"
+  mutation: "the payer's authorization entry is signed by a fresh random key instead of the payer (no final simulation)"
+expected:
+  body:
+    - "parses as VerifyResponse (x402 v2 5.4.2)"
+    - "isValid == false"
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "invalidReason is Optional in x402 v2 5.4.2: a missing or different code is a note, never a verdict."
+  reference_reasons: [invalid_exact_stellar_payload_invalid_payer_signature, invalid_exact_stellar_payload_simulation_failed]
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/verify.rejects.forged-signature.ts
+disputes: []

@@ -1,4 +1,6 @@
-# Relay Mesh conformance spec, version 1.0.0
+# Relay Mesh conformance spec, version 2.0.0
+
+2.0.0 (XST-007): each case is now a validated record (`docs/scoreboard/SPEC.md` section 1): x402 cases quote the x402 spec at commit `90e3913`, mesh cases quote this document; verdicts follow the records from XST-007 step 007b.
 
 This document and the suite in `packages/conformance` define what "a
 facilitator for x402 on Stellar" means for the federation. Any operator can

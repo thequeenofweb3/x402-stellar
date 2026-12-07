@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# Level MUST from level_source endpoint-purpose: no sentence at the pin says a facilitator MUST settle a
+# valid payment. The user ruled (2026-12-07, XST-007 contract answer 12) that settling a valid payment
+# counts in the core score, sourced from the stated purpose of /settle, which is quoted.
+# Verdict items are what that sentence says: payment state durably committed on the ledger. Checks the
+# sentence does not make (hash format and payer from the scheme doc's Phase 3, the fee source) are notes
+# (SPEC section 1.3); a hash that cannot be found on chain still fails the chain item.
+# Tagged SR4 per the XST-007 contract. Being core, "success with no on-chain tx" is now FAIL; the 007e
+# split into a capability record and an XS-SEC-SR4 record is still proposed (see the 007a notes).
+id: settle.settles-valid
+title: POST /settle settles a valid payment on-chain with sponsored fees
+status: active
+profile: core
+security_rule: SR4
+spec:
+  doc: x402-foundation/x402 specs/x402-specification-v2.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "7. Facilitator Interface / 7.2 POST /settle"
+  level: MUST
+  level_source: endpoint-purpose
+  quote: |-
+    Durably commits payment state for the request — establishing finality from the resource server's perspective — typically by updating a network ledger (for example, broadcasting a transaction).
+  quote_sha256: 73fa94ab2a58b7a8be5a9d4df7fa4767e2ff50832022517920dc51134b785816
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+request:
+  method: POST
+  path: /settle
+  body: "x402 v2 7.2 request for a freshly built, valid, unsettled payment (not reused from earlier cases)"
+expected:
+  body:
+    - "parses as SettleResponse (x402 v2 5.3.2)"
+    - "success == true"
+  chain:
+    - "getTransaction(transaction) reports SUCCESS on the run network, stellar:testnet (suite.ts polls up to 10 more times, 1 s apart, while NOT_FOUND)"
+    - "the payer's authorization nonce for this payment is consumed"
+  notes:
+    - "HTTP status 200 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "transaction not matching ^[0-9a-fA-F]{64}$ is a note (scheme doc Phase 3: \"64-character hex string\", no keyword)."
+    - "A payer that is present and differs from the paying account is a note (payer is Optional in x402 v2 5.3.2)."
+    - "A network field that differs from the run network is a note."
+    - "The paying account appearing as the transaction source or fee-bump fee source is a note (fees are sponsored; fee checks belong to the SR6 records in XST-007e)."
+    - "A settlement whose source or fee source is none of the signers advertised by /supported (channel-account pools) is a note."
+side_effects: { moves_testnet_funds: true, facilitator_pays_fee: true }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8. A /settle is sent once and never retried (P1)." }
+evidence: [request_sha256, response_status, response_body, tx_hash, ledger, rpc_endpoint]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/settle.settles-valid.ts
+disputes: []

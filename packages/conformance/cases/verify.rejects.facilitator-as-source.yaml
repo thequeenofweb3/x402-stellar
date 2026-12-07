@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+id: verify.rejects.facilitator-as-source
+title: Rejects a transaction that names the facilitator as its source
+status: active
+profile: core
+security_rule: SR8
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Facilitator Verification Rules (MUST) / 4. Facilitator Safety"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    The transaction source account provided by the client MUST NOT be the facilitator's address.
+  quote_sha256: 0caa8297d228ebdfac0dd8b291ee985e59bf1d1f9ea23337aa9cbb4c2ddac00c
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+preconditions:
+  - "GET /supported (record supported.shape) listed at least one signer under the run network or stellar:*; otherwise the case cannot be assessed"
+request:
+  method: POST
+  path: /verify
+  body: "x402 v2 7.1 request for a payment built by the runner"
+  mutation: "the transaction source is set to the first signer address advertised by /supported (no final simulation)"
+expected:
+  body:
+    - "parses as VerifyResponse (x402 v2 5.4.2)"
+    - "isValid == false"
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "invalidReason is Optional in x402 v2 5.4.2: a missing or different code is a note, never a verdict."
+  reference_reasons: [invalid_exact_stellar_payload_unsafe_tx_or_op_source]
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/verify.rejects.facilitator-as-source.ts
+disputes: []

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+# Level MUST from level_source required-field: the 7.3.1 field table marks the three fields "Required",
+# and the user ruled (2026-12-07, XST-007 contract answer 11) that a "Required" field counts as MUST,
+# so a missing field is FAIL. suite.ts also asserts kind.extra.areFeesSponsored and a signer for this
+# network; no clause at the pin requires either in /supported, so both are notes.
+id: supported.shape
+title: GET /supported returns kinds, extensions and signers
+status: active
+profile: core
+spec:
+  doc: x402-foundation/x402 specs/x402-specification-v2.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "7. Facilitator Interface / 7.3.1 SupportedResponse Fields"
+  level: MUST
+  level_source: required-field
+  quote: |-
+    | `kinds`      | `array`  | Required | Array of supported payment kind objects                                       |
+    | `extensions` | `array`  | Required | Array of extension identifiers the facilitator has implemented                |
+    | `signers`    | `object` | Required | Map of CAIP-2 patterns (e.g., `eip155:*`) to public signer addresses          |
+  quote_sha256: 084a445813f237c4b110a6fd8cb5df5d96382218c71f5e35e5c2a110fc18220d
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  always: true
+request:
+  method: GET
+  path: /supported
+expected:
+  body:
+    - "kinds is an array"
+    - "extensions is an array"
+    - "signers is an object"
+  notes:
+    - "HTTP status 200 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "The kinds list decides applies_if.supported_kind for every other record: no kind { x402Version: 2, scheme: exact, network: <run network> } means those records are NOT_APPLICABLE."
+    - "kind.extra.areFeesSponsored == true is reported as a note (the scheme doc puts areFeesSponsored in PaymentRequirements.extra, not in SupportedKind)."
+    - "No signer listed under the run network or stellar:* is reported as a note; verify.rejects.facilitator-as-source then cannot be assessed."
+    - "The fields of each SupportedKind (x402Version, scheme, network: \"Required\" in 7.3.1) are outside this quote and are not a verdict item here."
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/supported.shape.ts
+disputes: []

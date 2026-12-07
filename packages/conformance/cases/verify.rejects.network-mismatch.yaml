@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
+id: verify.rejects.network-mismatch
+title: Rejects when accepted.network differs from requirements.network
+status: active
+profile: core
+spec:
+  doc: x402-foundation/x402 specs/schemes/exact/scheme_exact_stellar.md
+  commit: 90e3913076b8c5a4681ca80f3658ea0c13af1bee
+  section: "Facilitator Verification Rules (MUST) / 1. Protocol Validation"
+  level: MUST
+  level_source: keyword
+  quote: |-
+    The `payload.accepted.network` MUST match `requirements.network`.
+  quote_sha256: 7066f8758b5517061b01240ae67bb7d96cece1dcf1f24671b3ab2c0e1f66bc42
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  scheme_doc: specs/schemes/exact/scheme_exact_stellar.md@90e3913076b8c5a4681ca80f3658ea0c13af1bee
+applies_if:
+  supported_kind: { x402Version: 2, scheme: exact, network: "stellar:testnet" }
+request:
+  method: POST
+  path: /verify
+  body: "x402 v2 7.1 request for a valid, unsettled payment built by the runner"
+  mutation: "paymentPayload.accepted.network set to the other Stellar network id (stellar:pubnet when the run network is stellar:testnet); paymentRequirements unchanged. A string in a /verify body only; nothing is sent to mainnet."
+expected:
+  body:
+    - "parses as VerifyResponse (x402 v2 5.4.2)"
+    - "isValid == false"
+  notes:
+    - "HTTP status below 500 (suite.ts) is a note, not a verdict: no clause in the pinned snapshot states an HTTP status for facilitator responses (specs/transports-v2/http.md is not in it). A response that does not parse as the expected schema still fails."
+    - "invalidReason is Optional in x402 v2 5.4.2: a missing or different code is a note, never a verdict."
+  reference_reasons: [network_mismatch, invalid_network]
+side_effects: { moves_testnet_funds: false, facilitator_pays_fee: false }
+flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8." }
+evidence: [request_sha256, response_status, response_body]
+history: { added_in: "1.0.0", changed_in: ["2.0.0"], deprecated_in: null }
+sabotage_mock: packages/conformance/test/mocks/sabotage/verify.rejects.network-mismatch.ts
+disputes: []

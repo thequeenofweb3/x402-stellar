@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Test fixture (XST-007a, rule S1): clauses copied verbatim from the pinned snapshot,
+# used by records.test.ts to exercise the level_source rules of docs/scoreboard/SPEC.md 1.3.
+# records.test.ts first checks that each quote occurs in its snapshot, so a typo here fails loudly.
+# What each quote holds is stated next to it; the test relies on nothing else.
+
+# Holds MUST only.
+must:
+  snapshot: docs/scoreboard/spec-snapshot/scheme_exact_stellar.md
+  quote: |-
+    The `x402Version` MUST be `2`.
+
+# Holds SHOULD only (no MUST, no MAY).
+should:
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  quote: |-
+    When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.
+
+# Holds MAY only.
+may:
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  quote: |-
+    `authorization` MAY be omitted or explicit.
+
+# Two consecutive field-table rows, each with a `Required` cell; no keyword.
+required_rows:
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  quote: |-
+    | `resource`    | `object` | Required | ResourceInfo object describing the protected resource                  |
+    | `accepts`     | `array`  | Required | Array of payment requirement objects defining acceptable payment methods |
+
+# A field-table row whose cell reads Optional (no Required cell).
+optional_row:
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  quote: |-
+    | `error`       | `string` | Optional | Human-readable error message explaining why payment is required        |
+
+# The word Required in prose, not in a table cell.
+prose_required:
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  quote: |-
+    **Payment Required Response**: If no valid payment is attached, the server responds with a payment required signal and payment requirements
+
+# No keyword, no Required cell.
+no_keyword:
+  snapshot: docs/scoreboard/spec-snapshot/x402-specification-v2.md
+  quote: |-
+    When a resource server requires payment, it responds with a payment required signal containing the `PaymentRequired` object.
