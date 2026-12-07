@@ -22,7 +22,7 @@ One ticket per milestone to start; the Lead splits any ticket over about 100 cha
 | XST-015 | M15 MVP release | C | XST-014 | TODO |
 
 ## Open decisions for the user
-- Project name and repository: decided 2026-12-07, `thequeenofweb3/x402-stellar`, public, commits authored as thequeenofweb3. Not created or pushed yet.
+- Project name and repository: decided 2026-12-07, `thequeenofweb3/x402-stellar`, public, commits authored as thequeenofweb3. Created and `main` pushed by the user, 2026-12-07.
 - Git: the Lead commits on `main` when the user says so; the user decides every push.
 - P4 rewording (reserve at `/settle`, `/verify` read-only; user decision 2026-12-07): the user edits the rules file by hand.
 - First scoreboard targets in `scoreboard/targets.yaml`.

@@ -125,3 +125,7 @@ Not run: testnet scripts and `board:check` (unchanged code paths); no conformanc
 
 ## Commit ids after the author rewrite (user, 2026-12-07)
 The user rewrote all 8 local commits to author thequeenofweb3 (`git filter-branch`, contents unchanged: `git diff backup/pre-author-rewrite main` is empty). Ids above refer to the old history: `ecc74e9` (XST-006) is now `b3399aa`; `3997661` (007a) is now `cb02e4b`. The old history stays on branch `backup/pre-author-rewrite` until the user deletes it.
+
+## History scrub and first push (user, 2026-12-07)
+The user removed the legacy OpenZeppelin results from every commit (`git filter-branch --tree-filter`; the latest tree unchanged, `git diff backup/pre-scrub main` empty) and pushed `main` to the public repository `thequeenofweb3/x402-stellar`. Final ids: XST-006 is `cac45c0`, 007a is `44deda0`, the decisions commit is `5887466`; the ids in the previous section are superseded. Branches `backup/pre-author-rewrite` and `backup/pre-scrub` stay local and unpushed.
+First GitHub Actions run of `.github/workflows/check.yml` (XST-006 workflow) on `5887466`: run 47894960156, job `check`, success, 2026-12-07T18:48:24Z to 18:52:43Z (https://github.com/thequeenofweb3/x402-stellar/actions/runs/47894960156).
