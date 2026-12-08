@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Case record: ENGINEERING.md appendix C, rule S1; fields in docs/scoreboard/SPEC.md section 1.
-# The second isValid == true is how suite.ts observes "MUST NOT commit payment state"; see the notes
-# file for the tension with our own rule P4 (reserve at verify). The first call accepting the payment is
+# The second isValid == true is how suite.ts observes "MUST NOT commit payment state". User decision 14
+# (2026-12-07): /verify stays read-only and our rule P4 reserves at /settle. The first call accepting the payment is
 # a precondition, not a verdict: a facilitator that rejects the payment has committed nothing, so the
 # clause gives no ground for FAIL (suite.ts fails it today).
 id: verify.is-read-only

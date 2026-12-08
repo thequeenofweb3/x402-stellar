@@ -26,6 +26,7 @@ import {
 } from "@relay-mesh/protocol";
 import {
   type BuildExactPaymentOptions,
+  type BuiltExactPayment,
   buildExactPayment,
   decodeExactTransaction,
   isAuthorizationConsumed,
@@ -79,6 +80,29 @@ export interface ConformanceOptions {
   /** Called before each case runs. */
   onCaseStart?: (c: { id: string; title: string; index: number; total: number }) => void;
   onCase?: (result: CaseResult) => void;
+}
+
+/**
+ * What a run reads from outside the process, injectable (XST-007b1). Given, the run sends every target
+ * request through `fetch`, every RPC read through `rpc` and builds every payment with `build`, so it
+ * never touches the global `fetch`; without it, the run uses the global `fetch`, an RPC client for
+ * `opts.network`, `buildExactPayment` and the records on disk, as before.
+ *
+ * Trusted test input only: never for scoreboard or evidence runs (REVIEW-sec-007b1 B1-2).
+ */
+export interface ConformanceDeps {
+  /** Carries every request to the target. Sends each request at most once: no retries inside (P1, P2). */
+  fetch: typeof fetch;
+  /** Every RPC read of the run: health samples, payment building, nonce checks, settled transactions. Brings its own retry behaviour. */
+  rpc: rpc.Server;
+  /** Case records, used as given, without the S1 checks. Default: the records in `CASES_DIR`, read once per process. */
+  records?: LoadedRecords;
+  /**
+   * Builds every payment the run sends. Required whenever deps are given (checked at the start of the run),
+   * so the default build never reads Horizon through the global `fetch`. Optional in the type only because
+   * the locked states.test.ts declares its deps type with an optional `build`.
+   */
+  build?: (o: BuildExactPaymentOptions) => Promise<BuiltExactPayment>;
 }
 
 export interface CaseResult {
@@ -729,8 +753,24 @@ function plannedCases(run: CaseRecord[]): Array<{ record: CaseRecord; impl: Case
   });
 }
 
+/** Freezes `value` and everything reachable from it, in place. */
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const v of Object.values(value)) deepFreeze(v);
+  }
+  return value;
+}
+
+let defaultRecords: LoadedRecords | undefined;
+/** The records in `CASES_DIR`, read once per process, deeply frozen and shared by every caller (REVIEW-sec F9, B1-5). */
+function defaultRecordSet(): LoadedRecords {
+  defaultRecords ??= deepFreeze(loadRecords(CASES_DIR));
+  return defaultRecords;
+}
+
 export function listCases(profile: Profile): Array<Pick<Case, "id" | "title" | "requirement" | "profile">> {
-  return plannedCases(planCases(profile, loadRecords(CASES_DIR)).run).map(({ record, impl }) => ({
+  return plannedCases(planCases(profile, defaultRecordSet()).run).map(({ record, impl }) => ({
     id: record.id,
     title: impl.title,
     requirement: impl.requirement,
@@ -738,12 +778,14 @@ export function listCases(profile: Profile): Array<Pick<Case, "id" | "title" | "
   }));
 }
 
-/** Runs the suite against one facilitator and returns a full report. */
-export async function runConformance(opts: ConformanceOptions): Promise<ConformanceReport> {
+/** Runs the suite against one facilitator and returns a full report. `deps`: see `ConformanceDeps`. */
+export async function runConformance(opts: ConformanceOptions, deps?: ConformanceDeps): Promise<ConformanceReport> {
   if (opts.payTo === opts.payer.publicKey()) throw new Error("payTo must differ from the payer");
+  if (deps && !deps.build) throw new Error("deps.build is required when deps are given");
   const target = trimTrailingSlash(opts.target);
   const network = networkConfig(opts.network, { rpcUrl: opts.rpcUrl, horizonUrl: opts.horizonUrl });
-  const server = rpcServer(network);
+  const server = deps?.rpc ?? rpcServer(network);
+  const buildPayment = deps?.build ?? buildExactPayment;
   // Three samples; the slowest is the planning figure. The first opens a new
   // connection, and on a lossy link that is the slow one, so it must count.
   let rpcRoundTripMs = 0;
@@ -779,9 +821,10 @@ export async function runConformance(opts: ConformanceOptions): Promise<Conforma
       // Read-only calls are retried when the request fails in transit. A settle
       // is sent once: its outcome must be judged from the single attempt.
       const readOnly = method === "GET" || path.endsWith("/verify");
+      const send = deps?.fetch ?? fetch;
       for (let attempt = 0; ; attempt++) {
         try {
-          const res = await fetch(`${target}${path}`, {
+          const res = await send(`${target}${path}`, {
             method,
             headers: {
               accept: "application/json",
@@ -808,7 +851,7 @@ export async function runConformance(opts: ConformanceOptions): Promise<Conforma
       // says nothing about the facilitator under test, so try again.
       for (let attempt = 0; ; attempt++) {
         try {
-          const built = await buildExactPayment({
+          const built = await buildPayment({
             requirements: req,
             payer: opts.payer,
             network,
@@ -828,7 +871,7 @@ export async function runConformance(opts: ConformanceOptions): Promise<Conforma
       let cached = baseCache;
       const margin = Math.max(5, Math.ceil((2 * slowestCaseMs) / 5_000) + 2);
       if (!cached || cached.expirationLedger - latest < margin) {
-        const built = await buildExactPayment({ requirements, payer: opts.payer, network, server });
+        const built = await buildPayment({ requirements, payer: opts.payer, network, server });
         cached = { payload: built.paymentPayload, expirationLedger: built.expirationLedger };
         baseCache = cached;
       }
@@ -841,7 +884,7 @@ export async function runConformance(opts: ConformanceOptions): Promise<Conforma
 
   const startedAt = new Date();
   const results: CaseResult[] = [];
-  const plan = planCases(opts.profile, loadRecords(CASES_DIR));
+  const plan = planCases(opts.profile, deps?.records ?? defaultRecordSet());
   const selected = plannedCases(plan.run);
   for (const [index, { impl: c }] of selected.entries()) {
     opts.onCaseStart?.({ id: c.id, title: c.title, index, total: selected.length });

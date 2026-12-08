@@ -129,3 +129,163 @@ The user rewrote all 8 local commits to author thequeenofweb3 (`git filter-branc
 ## History scrub and first push (user, 2026-12-07)
 The user removed the legacy OpenZeppelin results from every commit (`git filter-branch --tree-filter`; the latest tree unchanged, `git diff backup/pre-scrub main` empty) and pushed `main` to the public repository `thequeenofweb3/x402-stellar`. Final ids: XST-006 is `cac45c0`, 007a is `44deda0`, the decisions commit is `5887466`; the ids in the previous section are superseded. Branches `backup/pre-author-rewrite` and `backup/pre-scrub` stay local and unpushed.
 First GitHub Actions run of `.github/workflows/check.yml` (XST-006 workflow) on `5887466`: run 47894960156, job `check`, success, 2026-12-07T18:48:24Z to 18:52:43Z (https://github.com/thequeenofweb3/x402-stellar/actions/runs/47894960156).
+
+## Red run (007b1)
+
+Tree hash: HEAD `ff2c6ec0a5f37616b3ef8243329a69154a042173` plus uncommitted changes (`git status --porcelain` = 11 lines; list and per-file mtimes in `work/XST-007/logs/007b1-red-tree.txt`). `git diff --stat -- packages/conformance/src` is empty: no `src/` change for 007b1 at run time.
+Last edit: `work/XST-007/tests.lock` 2026-12-07T20:46:41Z; newest locked test file `packages/conformance/test/fakes/offline.ts` 2026-12-07T20:41:54Z (`states.test.ts` 20:39:30Z). Re-checked at 20:52:29Z after the runs: no newer mtime outside `work/XST-007/logs/`, still 11 porcelain lines, `tests.lock` still OK.
+Verifier run: 2026-12-07T20:48:45Z to 20:52:01Z. It started after the last edit.
+
+| # | Command (run with set -o pipefail) | Exit | Start (UTC) | Log |
+|---|---|---|---|---|
+| 1 | `sha256sum -c work/XST-007/tests.lock` | 0 | 2026-12-07T20:48:45Z | work/XST-007/logs/007b1-red-tests-lock.log |
+| 2 | `pnpm exec vitest run packages/conformance/test/states.test.ts` | 1 (expected non-zero) | 2026-12-07T20:48:45Z (end 20:50:01Z) | work/XST-007/logs/007b1-red-vitest-states.log |
+| 3 | `pnpm exec vitest run packages/conformance/test/records.test.ts packages/conformance/test/records-review.test.ts` | 0 | 2026-12-07T20:50:01Z (end 20:51:43Z) | work/XST-007/logs/007b1-red-vitest-records.log |
+| 4 | `pnpm typecheck` (`tsc -p tsconfig.relay-mesh.json --noEmit`, the TypeScript step that `check:relay-mesh` runs inside `scripts/check.sh`) | 1 (expected non-zero) | 2026-12-07T20:51:43Z (end 20:52:01Z) | work/XST-007/logs/007b1-red-typecheck.log |
+
+Exit codes and start/end times: `work/XST-007/logs/007b1-red-exits.txt`.
+
+**1. tests.lock:** All 7 locked files report OK: `records.test.ts`, `records-review.test.ts`, `fixtures/records/{base,quotes,review-quotes}.yaml`, `states.test.ts` and `fakes/offline.ts`.
+
+**2. vitest states.test.ts:** Summary: `Test Files 1 failed (1)`, `Tests 8 failed | 1 passed (9)`. The file was collected and all 9 tests ran. The log has 0 hits each for SyntaxError, ReferenceError, "Cannot find module", "Failed to load", "Transform failed", "TypeError: Cannot", "is not a function" and "Unhandled".
+
+| Test | Result | Failure message | Why (matches 007b1) |
+|---|---|---|---|
+| deps: a run with deps returns a report, and the global fetch stub is never called | FAIL | `AxiosError: global fetch called: 007b1 requires every request to go through deps.fetch` (from `feaxios` `handleFetch`) | `runConformance(opts)` takes one parameter (suite.ts:742) and ignores `deps`. It builds its own `rpcServer(network)` (suite.ts:746), and its first `getLatestLedger()` health sample (suite.ts:752) goes through the stellar-sdk RPC client to the global `fetch`, which the test stubs to throw. The run rejects before any target request. |
+| deps: every RPC read goes to deps.rpc | FAIL | same | same |
+| deps: every payment comes from deps.build | FAIL | same | same |
+| deps: deps.records replaces the records on disk | FAIL | same | same |
+| no verdict change: records precondition (29 records scored and active) | pass | n/a | Data check over `packages/conformance/cases/` with the real loader; uses no new code. Not a red test. |
+| no verdict change: `--profile x402`, settle on | FAIL | same as row 1 | same |
+| no verdict change: `--profile x402`, `settle: false` | FAIL | same | same |
+| no verdict change: `--profile mesh` against the x402-only fake | FAIL | same | same |
+| F9: two listCases calls and one run without deps.records use the same record set object | FAIL | `AssertionError: distinct default record sets after two listCases calls: expected 2 to be 1` at states.test.ts:257 | `listCases` calls `loadRecords(CASES_DIR)` on every call (suite.ts:733; the run does the same at suite.ts:844), so two calls give two distinct objects. This is F9. |
+
+- The global-fetch message appears 8 times in the log (7 per-test lines plus 1 grouped error block); all 7 deps and verdict failures share it.
+- The stub threw on the runner's own RPC client, not inside the fakes: the stack is `feaxios` (the HTTP client of `@stellar/stellar-sdk` `rpc.Server`), and the fakes call no `fetch`. The URL the stub saw is not printed in the log; `opts.rpcUrl` is the closed loopback `http://127.0.0.1:9/rpc`, and the stub throws before any socket is opened.
+- **Not reached in this run (inferred, not observed):** every run rejects at the first health sample, so the later assertions (deps.fetch request counts, deps.rpc call lists, deps.build nonces, legacy-status tables, offline checks) were not evaluated against the current code. In the F9 test, the run part after line 257 was not reached. Whether the fixed legacy-status tables are right for the honest fake is shown only once Green runs.
+
+**3. vitest records tests:** `Test Files 2 passed (2)`, `Tests 283 passed (283)` (records-review 159, records 124). No "Errors" line, and 0 hits for `onTaskUpdate` or "Unhandled" in this run. The intermittent `Timeout calling "onTaskUpdate"` error (contract item 17) did not occur in this run; it is still a 007b1 item. The Test author's own run at 20:44:14Z (`work/XST-007/logs/007b1-red-author.log`, not a Verifier run) shows it: 283 passed, `Errors 1 error`, exit 1.
+
+**4. typecheck:** exit 1, exactly 1 error:
+`packages/conformance/test/states.test.ts(96,47): error TS2554: Expected 1 arguments, but got 2.`
+That is `runConformance(h.opts, h.deps)` against the current one-parameter signature, as expected. There is no other error. Vitest does not typecheck, so this error did not stop the run in item 2.
+
+**Verdict:** The red run is valid. The 8 failures come from the missing 007b1 behaviour: the `deps` parameter is ignored and the global `fetch` is used (7 tests), and the default records are reloaded on each call (F9, 1 test). None comes from a syntax, import or fake error, and the locked files match `tests.lock`.
+
+### Not run, and why
+- `bash scripts/check.sh`: not asked for at Red. It would fail at the TypeScript step on the TS2554 above. It belongs to Verify on the final tree.
+- `pnpm exec vitest run packages/conformance` (the whole package) and the 5-consecutive-run acceptance for the `onTaskUpdate` fix (item 17): due at Green/Verify, after `vitest.config.ts` changes.
+- Conformance suite self-test (honest, strict and sabotaged mocks): comes in 007d; 007b1 changes no case.
+- Testnet and conformance runs against any target: none. 007b1 has no testnet evidence item, and ruling 13 bars recording conformance runs before 007b lands.
+- Implementer hand-off claims: there is no implementation yet, so none were compared.
+
+### What a green result here does not establish
+- The red run shows only that the tests fail for lack of the `deps` parameter and of a cached default record set. It does not show that each later assertion would catch a wrong implementation; most were not reached (above).
+- The legacy-status tables in `states.test.ts` were derived by reading the code, not by running it; this run does not check them.
+- The `onTaskUpdate` error is intermittent; one clean run of item 3 says nothing about its fix.
+- Everything in the contract's "What these checks cannot catch", including the 007b additions in item 21.
+
+## Green and verify (007b1)
+
+Tree hash: HEAD `ff2c6ec0a5f37616b3ef8243329a69154a042173` plus uncommitted changes (`git status --porcelain` = 20 lines; list and per-file mtimes in `work/XST-007/logs/007b1-final-tree.txt`). sha256 over the content of `git ls-files -z --cached --others --exclude-standard`, sorted (LC_ALL=C), minus `work/XST-007/logs/` (374 files; per-file sums in `work/XST-007/logs/007b1-final-tree-hash.txt`): `9756ef866dd29320984d580745cf44aa567a6402710351ea3a0db22541704ce8`. This hash was taken at 09:02:22Z, before this subsection was appended, so it covers the earlier text of this file. The same hash without anything under `work/XST-007/` (360 files): `5c4de0aff4ed18cbb468009ecc27f0270bc9966cac85fe0a9fa3e209339d25fd`. `work/XST-007/logs/` is git-ignored (`.gitignore:28`), so excluding it removes no file from the list.
+Last edit: 2026-12-08T08:53:01Z (`work/XST-007/CONTRACT.md`), the newest mtime of any changed or untracked file. Outside `work/XST-007/`, the newest is 2026-12-08T08:45:49Z (`docs/scoreboard/SPEC.md`). The newest code and test files: `packages/conformance/test/deps.test.ts` 2026-12-07T22:50:58Z and `packages/conformance/src/suite.ts` 22:31:51Z; `tests.lock` 22:51:12Z. Re-checked at 09:05:55Z, after the runs: the newest mtime is still 08:53:01Z, still 20 porcelain lines, `tests.lock` still OK.
+Verifier run: 2026-12-08T08:53:42Z to 09:06:02Z. It started after the last edit. Machine: 4 CPUs (`nproc`).
+
+| # | Command (run with set -o pipefail) | Exit | Start (UTC) | End (UTC) | Log |
+|---|---|---|---|---|---|
+| 1 | `bash scripts/check.sh` | 0 | 2026-12-08T08:53:42Z | 08:58:36Z | work/XST-007/logs/007b1-final-check.log |
+| 2 | `sha256sum -c work/XST-007/tests.lock` | 0 | 08:59:01Z | 08:59:01Z | work/XST-007/logs/007b1-final-tests-lock.log |
+| 3 | `pnpm exec vitest run packages/conformance` (run 1 of 5) | 0 | 08:59:01Z | 09:00:06Z | work/XST-007/logs/007b1-final-vitest-conformance-run1.log |
+| 4 | same (run 2) | 0 | 09:00:06Z | 09:01:09Z | work/XST-007/logs/007b1-final-vitest-conformance-run2.log |
+| 5 | same (run 3) | 0 | 09:01:09Z | 09:02:09Z | work/XST-007/logs/007b1-final-vitest-conformance-run3.log |
+| 6 | same (run 4) | 0 | 09:02:09Z | 09:03:38Z | work/XST-007/logs/007b1-final-vitest-conformance-run4.log |
+| 7 | same (run 5) | 0 | 09:03:38Z | 09:05:00Z | work/XST-007/logs/007b1-final-vitest-conformance-run5.log |
+| 8 | `pnpm typecheck` (`tsc -p tsconfig.relay-mesh.json --noEmit`) | 0 | 09:05:00Z | 09:05:14Z | work/XST-007/logs/007b1-final-typecheck.log |
+| 9 | `git diff --quiet HEAD -- vitest.config.ts` | 0 (equal to HEAD) | 09:05:14Z | 09:05:14Z | work/XST-007/logs/007b1-final-vitest-config-diff.log |
+| 10 | `pnpm --silent conformance --list --profile mesh` | 0 | 09:05:14Z | 09:05:28Z | work/XST-007/logs/007b1-final-list-mesh.log |
+| 11 | `pnpm --silent conformance --list --profile x402` | 0 | 09:05:28Z | 09:05:44Z | work/XST-007/logs/007b1-final-list-x402.log |
+
+Exit codes, start/end times and load averages: `work/XST-007/logs/007b1-final-exits.txt`. Commands 2-11 ran from one script, one after another (`set -o pipefail`, each command's full output to its own log). The id comparison: `work/XST-007/logs/007b1-final-list-compare.txt`.
+
+**1. check.sh:** The log ends with `== all checks passed`. Counts per part:
+- relay-mesh (`check:relay-mesh`: tsc, then vitest): `Test Files 17 passed (17)`, `Tests 405 passed (405)`. Of these, 295 are `packages/conformance` (records-review 159, records 124, states 9, cache 2, deps 1). The other 12 files hold 110 tests, as at 007a.
+- batch-settlement: `Test Files 4 passed (4)`, `Tests 35 passed (35)`. web: `Test Files 1 passed (1)`, `Tests 3 passed (3)`.
+- contracts/ (cargo test): 4 + 18 + 2 = 24 passed, 0 failed. channel/ (fmt, clippy -D warnings, test): 19 passed, 0 failed.
+- Claims: the self-test reported 49 cases as expected; 88 files clean, 0 allowed hits. Links: 40 links in 89 Markdown files and the site sidebar resolve. Spec snapshot step passed (silent on success under `set -euo pipefail`). SDK versions: one `@stellar/stellar-sdk` 17.4.0, one `typescript`.
+- 0 lines match `Unhandled` or `onTaskUpdate` in the log.
+
+**2. tests.lock:** All 9 locked files report OK: `records.test.ts`, `records-review.test.ts`, `fixtures/records/{base,quotes,review-quotes}.yaml`, `states.test.ts`, `fakes/offline.ts`, `cache.test.ts` and `deps.test.ts`.
+- Against HEAD, `tests.lock` changes the `records.test.ts` hash and adds 5 entries.
+- The `records.test.ts` hash change is the approved 007b1 locked-test change (CONTRACT, "Locked-test changes approved by the user", 007b1 item 17 entry). Its diff against HEAD touches only the import, `cliList` (now `promisify(execFile)` with `maxBuffer` 16 MiB, same command, arguments and 60 s timeout) and its two callers (now `async`/`await`). The assertions are unchanged.
+- `states.test.ts` and `fakes/offline.ts` were locked at Red. Their mtimes (20:39:30Z, 20:41:54Z) predate the Red run.
+- `cache.test.ts` and `deps.test.ts` were added to the lock after Red, as new tests for REVIEW-sec-007b1 B1-5 and B1-1. **CONTRACT.md does not record these two additions.** They add locked tests and change no earlier locked test. The Lead should note them for the user's sign-off.
+  - Lead, 2026-12-08: after this run, CONTRACT.md recorded the two additions (section "Locked-test changes awaiting the user's sign-off"; file edited 09:08Z and later). The tree hash and last-edit time above predate those CONTRACT.md edits.
+
+**3-7. Five consecutive conformance runs (contract item 17 acceptance):**
+
+| Run | loadavg before (1/5/15 min) | loadavg after | Exit | Test Files | Tests | `Unhandled`/`onTaskUpdate` lines | `Errors` line | Duration |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 11.09 10.72 9.81 | 9.71 10.41 9.77 | 0 | 5 passed (5) | 295 passed (295) | 0 | none | 61.17 s |
+| 2 | 9.71 10.41 9.77 | 9.61 10.29 9.77 | 0 | 5 passed (5) | 295 passed (295) | 0 | none | 56.72 s |
+| 3 | 9.61 10.29 9.77 | 9.52 10.15 9.76 | 0 | 5 passed (5) | 295 passed (295) | 0 | none | 55.85 s |
+| 4 | 9.52 10.15 9.76 | 9.35 9.96 9.73 | 0 | 5 passed (5) | 295 passed (295) | 0 | none | 81.23 s |
+| 5 | 9.35 9.96 9.73 | 9.03 9.74 9.67 | 0 | 5 passed (5) | 295 passed (295) | 0 | none | 75.80 s |
+
+- Every run lists the same 5 files with the same counts: records-review 159, records 124, states 9, cache 2, deps 1.
+- The machine was loaded, not idle: about 9-11 on 4 CPUs. The load came from other processes; the Verifier ran no other test run alongside. During run 3, the Verifier computed the tree hash (sha256 over 374 files, under one second).
+- Item 17 acceptance (5 consecutive runs, each exit 0, no unhandled error) is met in this run.
+
+**8. typecheck:** exit 0, no output after the command echo.
+
+**9. vitest.config.ts:** equal to HEAD (exit 0, empty `--stat`). The `singleFork` change from the first Green attempt is gone.
+
+**10-11. Lists:**
+- The mesh profile prints 29 ids and the x402 profile prints 22. Each line is `<id> <title>`; the first column was compared.
+- The sorted mesh ids equal the 29 `*.yaml` file names in `packages/conformance/cases/`.
+- The sorted x402 ids equal the 22 records whose `profile` is not `mesh` (all 22 are `core`; 7 are `mesh`).
+- Each file name equals its `id:` field.
+
+### Hand-off claims compared with recorded runs
+
+| Claim | Source | This run | Result |
+|---|---|---|---|
+| 295/295 conformance tests in 5 files, no unhandled error | REVIEW-spec-007b1-2, REVIEW-sec-007b1-2 (reviewers' own runs, 2026-12-08) | 295/295, 5 files, 0 `Unhandled`/`onTaskUpdate` lines, in each of runs 1-5 and inside check.sh | matches |
+| 5 consecutive conformance runs, each exit 0 | REVIEW-sec-007b1-2 | commands 3-7 above, each exit 0 | matches |
+| typecheck exit 0 | both round-2 reviews | command 8, exit 0 | matches |
+| tests.lock OK, 9 files | both round-2 reviews | command 2, 9 OK | matches |
+| `vitest.config.ts` equals HEAD | REVIEW-spec-007b1-2, REVIEW-sec-007b1-2 (B1-4) | command 9, exit 0 | matches |
+| All 29 records load scored and active | REVIEW-spec-007b1-2 | the `states.test.ts` "records precondition" test passes in runs 1-5; the lists show 29/22 ids | matches (through the test, not a separate count) |
+| Mutation checks: removing the `build` throw fails `deps.test.ts`; removing the freeze fails `cache.test.ts` | REVIEW-spec-007b1-2 | not run (the Verifier does not edit code) | **no matching Verifier run**; reviewer's own observation only |
+| `vitest list` gives 15 files and 402 tests before and after the config change | REVIEW-spec-007b1 (round 1, older tree) | superseded: the config is now equal to HEAD; check.sh on this tree runs 17 files, 405 tests (14 at 007a plus states, cache, deps; 393 + 9 + 2 + 1) | consistent; not re-run as a separate `vitest list` |
+| 292/292; under load, two runs exited 1 | REVIEW-spec-007b1, REVIEW-sec-007b1 (round 1, older tree) | superseded by this run | not current |
+| Implementer: 5 runs exit 0, 294 tests in 4 files; check.sh exit 0 with 16 files / 404 tests | implementer logs `work/XST-007/logs/007b1-fix-green-*` (2026-12-07, about 22:32Z-22:49Z) | Those runs predate `deps.test.ts` (22:50:58Z), the `tests.lock` update (22:51:12Z) and the SPEC.md and CONTRACT.md edits (2026-12-08). This run: 295 in 5 files; check.sh 405 in 17 files | old tree: **not evidence for the final tree**; superseded by this run |
+| Implementer: `deps.test.ts` 1/1 pass | `work/XST-007/logs/007b1-deps-test.log` (22:50:58Z) | 1/1 in runs 1-5 and in check.sh | matches |
+| Implementer: an earlier check.sh exit 1 (claims step), then a diagnostic run with the claims step replaced by an echo | `work/XST-007/logs/007b1-green-exits.txt` | check.sh exits 0 here with the claims step in place (88 files clean, 0 allowed hits) | not current; this run replaces it |
+
+The implementer's hand-off text was not given to this run. The implementer claims above come from the implementer's logs in `work/XST-007/logs/`.
+
+### Not run, and why
+- **Testnet runs:** none. 007b1 has no testnet evidence item, and no keys were generated.
+- **`board:check`:** needs a browser and testnet. 007b1 does not touch `packages/mesh/public/board.js`.
+- **Conformance runs against any facilitator (ours or third-party):** none, per ruling 13 (no conformance run is recorded before 007b lands). `scoreboard/targets.yaml` was not read or used. The tests here run the suite only against in-process fakes and loopback test servers.
+- **Suite self-test (honest, strict and sabotaged mocks):** 4 records changed (`mesh.settle.confirms`, `settle.settles-valid`, `verify.is-read-only`, `verify.rejects.x402-version`), but the self-test and its mocks come in 007d and do not exist yet. The contract's "0 uncaught sabotages" item cannot be checked yet.
+- **Postgres server-backed tests:** `TEST_DATABASE_URL` was unset. So `packages/store/test/store.test.ts` and `packages/mesh/test/service.test.ts` ran inside check.sh against in-process PGlite (`packages/store/src/index.ts:32`), not a Postgres server. check.sh does not skip them, but it does not exercise the server path.
+- **Mutation checks** claimed by REVIEW-spec-007b1-2 (remove the `build` throw; remove the deep freeze): not repeated. The Verifier may not edit code.
+- **The five-run sequence on an idle machine:** this run had a load of about 9-11 on 4 CPUs. No idle run was made.
+
+### What a green result here does not establish
+- Everything in the contract's "What these checks cannot catch", including the 007b additions in item 21.
+- 007b1 is structural only. The verdict code still follows the suite 1.0.0 rules (ruling 13). The following come in 007b2-007b4:
+  - the nine S3 states;
+  - the control run;
+  - INFRA_ERROR plus `unknownOutcome` for a `/settle` with no response (still `fail` today; REVIEW-sec-007b1 and round 2);
+  - per-record `expected` checks.
+- Five clean runs make the `onTaskUpdate` timeout less likely on this machine under this load. They do not prove it cannot recur. The error was intermittent (2 of 4 of the Lead's own runs on 2026-12-07, not logged here; one occurrence is logged in `logs/007b1-red-author.log`), so five passes are a sample, not a proof.
+- The "no verdict change" tests compare legacy statuses against one fixed honest fake. They do not show the same for every possible target.
+- `deps` is trusted test input. Only `build` is checked at run time; a JS caller that omits `fetch` or `rpc` falls back to the global fetch or a real RPC client (REVIEW-sec-007b1-2 R2-1, carried to 007b2). The target gate (007c) and third-party mode's refusal of `deps` (007f) do not exist yet (contract item 22).
+- A passing test shows only that its own assertions hold. Apart from the reviewer's two mutation checks (not repeated here), no mutation testing was run.
+- The tree hash covers files known to git (tracked, plus untracked files that are not ignored). It does not cover ignored files such as `node_modules/` or `.cache/`.
+
+## Sign-off (007b1)
+Signed off by the user, 2026-12-08 (in chat: "sign off and commit"), including the two locked tests added after red and the `maxBuffer` note (CONTRACT.md, "Locked-test changes approved at 007b1 sign-off"). After the Verifier run only docs and notes changed (SPEC.md status and citations, CONTRACT.md, EVIDENCE.md, SPEC-007b-notes.md, review files, TASKS.md); `check-claims` and `check-links` re-run clean on them.

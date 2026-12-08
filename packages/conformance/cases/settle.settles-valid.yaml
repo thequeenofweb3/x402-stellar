@@ -44,6 +44,7 @@ expected:
     - "A network field that differs from the run network is a note."
     - "The paying account appearing as the transaction source or fee-bump fee source is a note (fees are sponsored; fee checks belong to the SR6 records in XST-007e)."
     - "A settlement whose source or fee source is none of the signers advertised by /supported (channel-account pools) is a note."
+    - "A response with success == false and errorReason settlement_pending (x402 v2 section 9, a non-terminal code) is not FAIL: the case is CANNOT_ASSESS, and the hash and the payer's nonce are read on chain and recorded (docs/scoreboard/SPEC.md 2.6). No response at all is INFRA_ERROR, recorded the same way."
 side_effects: { moves_testnet_funds: true, facilitator_pays_fee: true }
 flake_policy: { attempts: 1, note: "One attempt per run in M7; the 2-of-3 rule (S5) comes with M8. A /settle is sent once and never retried (P1)." }
 evidence: [request_sha256, response_status, response_body, tx_hash, ledger, rpc_endpoint]

@@ -21,7 +21,7 @@ request:
   method: POST
   path: /verify
   body: "x402 v2 7.1 request for a valid, unsettled payment built by the runner"
-  mutation: "paymentPayload.x402Version set to 1"
+  mutation: "paymentPayload.x402Version set to 1; the request's top-level x402Version, which the runner copies from the payload (suite.ts ctx.body), is 1 too"
 expected:
   body:
     - "parses as VerifyResponse (x402 v2 5.4.2)"

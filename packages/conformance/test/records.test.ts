@@ -35,12 +35,13 @@
  *
  * Tests that read only the data (quote, hash, ids, CLI list) pass before records.ts exists.
  */
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
 
@@ -199,11 +200,17 @@ const REQUIRED = requiredFieldsFromSpec();
 const CASE_FILES = readdirSync(CASES_DIR).filter((f) => f.endsWith(".yaml")).sort();
 const CASES = CASE_FILES.map((file) => ({ file, rec: parse(readFileSync(join(CASES_DIR, file), "utf8")) as Rec }));
 
-function cliList(profile: "mesh" | "x402"): string[] {
-  const out = execFileSync("pnpm", ["-s", "conformance", "--list", "--profile", profile], {
+// Non-blocking child process (XST-007 contract, locked-test change 007b1, REVIEW-sec-007b1 B1-4): a blocking
+// execFileSync froze the vitest worker for the whole child run and caused 'Timeout calling "onTaskUpdate"'.
+// Same command and arguments as before; a non-zero exit or a timeout still rejects and fails the test.
+const execFileAsync = promisify(execFile);
+
+async function cliList(profile: "mesh" | "x402"): Promise<string[]> {
+  const { stdout: out } = await execFileAsync("pnpm", ["-s", "conformance", "--list", "--profile", profile], {
     cwd: ROOT,
     encoding: "utf8",
     timeout: 60_000,
+    maxBuffer: 16 * 1024 * 1024,
   });
   return out
     .split("\n")
@@ -470,14 +477,14 @@ describe("the 29 records load and match the CLI list (SPEC 1.4)", () => {
     expect(loaded.records.map((r) => r.id).sort()).toEqual(CASES.map((c) => String(c.rec.id)).sort());
   });
 
-  it("`pnpm conformance --list --profile mesh` prints exactly the record ids", () => {
-    const ids = cliList("mesh");
+  it("`pnpm conformance --list --profile mesh` prints exactly the record ids", async () => {
+    const ids = await cliList("mesh");
     expect(ids).toHaveLength(EXPECTED_RECORDS);
     expect([...ids].sort()).toEqual(CASES.map((c) => String(c.rec.id)).sort());
   });
 
-  it("`pnpm conformance --list --profile x402` prints exactly the ids of records whose profile is not mesh", () => {
-    const ids = cliList("x402");
+  it("`pnpm conformance --list --profile x402` prints exactly the ids of records whose profile is not mesh", async () => {
+    const ids = await cliList("x402");
     expect([...ids].sort()).toEqual(CASES.filter((c) => c.rec.profile !== "mesh").map((c) => String(c.rec.id)).sort());
   });
 });
